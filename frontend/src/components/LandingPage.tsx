@@ -117,7 +117,7 @@ export function LandingPage({
     <div className="min-h-screen bg-[#fafaf8] text-[#111514] flex flex-col">
       {/* Top Navbar — floating centered capsule pill */}
       <header className="sticky top-0 z-30 bg-[#fafaf8]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 sm:px-10">
           <Link href="/" className="flex items-center gap-2.5">
             <LintelMark size={28} />
             <span className="text-[17px] font-bold tracking-tight text-[#111514]">
@@ -167,17 +167,17 @@ export function LandingPage({
         </div>
       </header>
 
-      {/* Hero Section — generous breathing room + live eUTxO Constellation */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-10 pb-16 sm:px-8 lg:grid-cols-12 lg:pt-16 lg:pb-24">
+      {/* Hero Section — full-viewport fold with marquee pinned cleanly at bottom */}
+      <section className="relative flex min-h-[calc(100vh-76px)] flex-col justify-between overflow-hidden">
+        <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-6 py-10 sm:px-10 lg:grid-cols-12 lg:py-12">
           {/* Left Editorial Column */}
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-5">
             <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5a6461]">
               <span className="h-px w-6 bg-[#111514]/30" />
               Smart treasury for businesses, DAOs &amp; AI agents
             </div>
 
-            <h1 className="mt-6 text-[44px] font-bold leading-[1.06] tracking-[-0.035em] text-[#111514] sm:text-[58px]">
+            <h1 className="mt-6 text-[46px] font-bold leading-[1.05] tracking-[-0.035em] text-[#111514] sm:text-[60px]">
               Treasury rules
               <br />
               enforced by
@@ -191,7 +191,7 @@ export function LandingPage({
               </span>
             </h1>
 
-            <p className="mt-7 max-w-lg text-[16px] leading-[1.65] text-[#5a6461]">
+            <p className="mt-7 max-w-md text-[16px] leading-[1.65] text-[#5a6461]">
               Custody company and DAO funds inside a{" "}
               <span className="font-medium text-[#111514]">smart_wallet</span>{" "}
               vault. Batch-pay verified suppliers, burn one-shot Invoice NFTs,
@@ -217,84 +217,86 @@ export function LandingPage({
             </div>
           </div>
 
-          {/* Right Architectural eUTxO Constellation */}
-          <div className="relative mx-auto w-full max-w-[560px] lg:col-span-6">
-            <div className="relative h-[470px] w-full sm:h-[490px]">
+          {/* Right Architectural eUTxO Constellation — generous large tactile cards */}
+          <div className="relative mx-auto w-full max-w-[650px] lg:col-span-7">
+            <div className="relative h-[520px] w-full sm:h-[550px]">
               {/* Subtle orbital rings */}
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="animate-orbit-slow h-[340px] w-[340px] rounded-full border border-dashed border-[#0f7657]/18" />
+                <div className="animate-orbit-slow h-[410px] w-[410px] rounded-full border border-dashed border-[#0f7657]/18" />
               </div>
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="animate-orbit-reverse h-[230px] w-[230px] rounded-full border border-[#111514]/[0.07]" />
+                <div className="animate-orbit-reverse h-[280px] w-[280px] rounded-full border border-[#111514]/[0.07]" />
               </div>
 
               {/* Floating emerald badge */}
-              <div className="absolute right-8 top-1 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-[#0f7657] text-white shadow-[0_8px_20px_-4px_rgba(15,118,87,0.45)]">
-                <span className="font-mono text-sm font-semibold">₳</span>
+              <div className="absolute right-8 top-0 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-[#0f7657] text-white shadow-[0_8px_20px_-4px_rgba(15,118,87,0.45)]">
+                <span className="font-mono text-base font-semibold">₳</span>
               </div>
 
               {/* Card 1 (Top-left): Live Smart Treasury Vault */}
-              <div className="card-elevated absolute left-0 top-3 z-10 w-[250px] -rotate-2 p-5 sm:left-2 sm:w-[262px]">
+              <div className="card-elevated absolute left-0 top-2 z-10 w-[290px] -rotate-2 p-6 sm:left-3 sm:w-[318px]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#87918e]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#87918e]">
                     Smart Treasury Vault
                   </span>
-                  <span className="rounded-md bg-[#e9f5f0] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0f7657]">
+                  <span className="rounded-md bg-[#e9f5f0] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0f7657]">
                     PREPROD
                   </span>
                 </div>
-                <p className="mt-3 text-2xl font-bold tracking-tight text-[#111514] tabular-nums">
+                <p className="mt-3.5 text-3xl font-bold tracking-tight text-[#111514] tabular-nums">
                   {vaultAda.toFixed(2)} ADA
                 </p>
-                <p className="mt-1 text-xs text-[#5a6461] tabular-nums">
+                <p className="mt-1.5 text-[13px] text-[#5a6461] tabular-nums">
                   24h cap: {spentAda.toFixed(0)} / {capAda.toFixed(0)} ADA used
                 </p>
-                <div className="mt-3.5 flex items-center justify-between border-t border-[#e6eae7] pt-2.5 text-[11px] text-[#87918e]">
+                <div className="mt-4 flex items-center justify-between border-t border-[#e6eae7] pt-3 text-xs text-[#87918e]">
                   <span>3 withdraw-0 policies</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#111514]" />
+                  <ArrowUpRight className="h-4 w-4 text-[#111514]" />
                 </div>
               </div>
 
-              {/* Card 2 (Right): One-Shot Invoice NFT — clean clearance from bridge pill */}
-              <div className="card-elevated absolute right-0 top-[88px] z-10 w-[205px] rotate-2 p-4 sm:w-[215px]">
+              {/* Card 2 (Right): One-Shot Invoice NFT */}
+              <div className="card-elevated absolute right-0 top-[92px] z-10 w-[235px] rotate-2 p-5 sm:w-[252px]">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e9f5f0] text-[#0f7657]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e9f5f0] text-[#0f7657]">
                     <FileText className="h-4 w-4" />
                   </div>
-                  <span className="font-mono text-[10px] text-[#87918e]">
+                  <span className="font-mono text-[11px] text-[#87918e]">
                     NFT #{firstInvoice ? firstInvoice.nftName.slice(0, 6) : "99c4e3"}
                   </span>
                 </div>
-                <p className="mt-3 text-xl font-bold tracking-tight text-[#111514] tabular-nums">
+                <p className="mt-4 text-2xl font-bold tracking-tight text-[#111514] tabular-nums">
                   {firstInvoice
                     ? `${lovelaceToAda(firstInvoice.amountLovelace).toFixed(0)} ADA`
                     : "15 ADA"}
                 </p>
-                <p className="mt-0.5 text-xs text-[#5a6461]">
+                <p className="mt-1 text-[13px] text-[#5a6461]">
                   Studio Kola Supply
                 </p>
-                <div className="mt-3 flex items-center justify-between border-t border-[#e6eae7] pt-2.5 text-[11px] font-medium text-[#0f7657]">
+                <div className="mt-4 flex items-center justify-between border-t border-[#e6eae7] pt-3 text-xs font-medium text-[#0f7657]">
                   <span>Burns on settle</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  <ArrowUpRight className="h-4 w-4" />
                 </div>
               </div>
 
-              {/* Center-Left Bridge Pill — zero overlap with Invoice NFT card */}
-              <div className="card-elevated absolute left-8 top-[200px] z-20 rounded-2xl px-4 py-2.5 flex items-center gap-3 whitespace-nowrap sm:left-10">
-                <LintelMark size={24} />
+              {/* Center-Left Bridge Pill — clear spacing from Invoice NFT card */}
+              <div className="card-elevated absolute left-8 top-[224px] z-20 flex items-center gap-3 whitespace-nowrap rounded-2xl px-5 py-3 sm:left-12">
+                <LintelMark size={28} />
                 <div className="leading-tight">
-                  <p className="text-xs font-semibold text-[#111514]">LintelFi</p>
-                  <p className="text-[10px] text-[#5a6461]">
+                  <p className="text-[13px] font-semibold text-[#111514]">
+                    LintelFi
+                  </p>
+                  <p className="text-[11px] text-[#5a6461]">
                     Plutus V3 · ContractsLibrary
                   </p>
                 </div>
               </div>
 
               {/* Card 3 (Bottom-left): Live Cycling Atomic Execution Card */}
-              <div className="card-elevated absolute bottom-[72px] left-1 z-10 w-[275px] -rotate-1 p-5 sm:left-2 sm:w-[295px]">
-                <div className="flex items-center gap-2.5">
+              <div className="card-elevated absolute bottom-[80px] left-1 z-10 w-[315px] -rotate-1 p-6 sm:left-3 sm:w-[348px]">
+                <div className="flex items-center gap-3">
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl ${
                       heroStage === 2
                         ? "bg-[#fef2f2] text-[#b91c1c]"
                         : "bg-[#e9f5f0] text-[#0f7657]"
@@ -307,12 +309,12 @@ export function LandingPage({
                     )}
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#87918e]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#87918e]">
                       {heroStage === 2
                         ? "Plutus V3 Guardrail"
                         : "Atomic Batch Settlement"}
                     </p>
-                    <p className="text-xs font-medium text-[#111514]">
+                    <p className="text-[13px] font-medium text-[#111514]">
                       {heroStage === 2
                         ? "Unlisted wallet attempted"
                         : "2 suppliers + 0.25% fee"}
@@ -320,11 +322,11 @@ export function LandingPage({
                   </div>
                 </div>
 
-                <p className="mt-3 text-2xl font-bold tracking-tight text-[#111514] tabular-nums">
+                <p className="mt-4 text-3xl font-bold tracking-tight text-[#111514] tabular-nums">
                   {heroStage === 2 ? "0.00 ADA moved" : "19.00 ADA"}
                 </p>
 
-                <div className="mt-2.5 flex items-center gap-2 text-xs">
+                <div className="mt-3 flex items-center gap-2 text-[13px]">
                   <span
                     className={`h-2 w-2 rounded-full ${
                       heroStage === 2
@@ -351,16 +353,16 @@ export function LandingPage({
                 </div>
               </div>
 
-              {/* Bottom-right dark emerald floating action pill — zero overlap */}
+              {/* Bottom-right dark emerald floating action pill */}
               <Link
                 href="/app"
-                className="absolute bottom-0 right-0 z-20 flex items-center gap-3 rounded-2xl bg-[#0d6c50] px-4 py-3 text-white shadow-[0_12px_28px_-8px_rgba(13,108,80,0.55)] transition hover:bg-[#0a5b42]"
+                className="absolute bottom-0 right-0 z-20 flex items-center gap-3.5 rounded-2xl bg-[#0d6c50] px-5 py-3.5 text-white shadow-[0_12px_28px_-8px_rgba(13,108,80,0.55)] transition hover:bg-[#0a5b42]"
               >
                 <div>
-                  <p className="text-xs font-semibold">
+                  <p className="text-[13px] font-semibold">
                     Vaults. Invoices. Payroll.
                   </p>
-                  <p className="text-[11px] text-white/80">
+                  <p className="text-xs text-white/80">
                     One ledger-enforced Cardano workspace
                   </p>
                 </div>
