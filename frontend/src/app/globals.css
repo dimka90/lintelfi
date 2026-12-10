@@ -7,24 +7,28 @@
 
 :root {
   color-scheme: light;
-  --bg-canvas: #f7f7f5;
+  --bg-canvas: #fafaf8;
+  --bg-app: #f6f7f6;
   --bg-surface: #ffffff;
-  --bg-subtle: #f2f3f1;
-  --border-hairline: #e6e8e6;
-  --border-strong: #d3d7d4;
+  --bg-subtle: #f2f3f2;
+  --border-hairline: #e6eae7;
+  --border-strong: #d1d7d3;
   --ink-primary: #111514;
-  --ink-secondary: #5a6360;
-  --ink-tertiary: #87918d;
-  --accent-emerald: #0f7657;
-  --accent-emerald-soft: #eaf5f0;
-  --accent-danger: #b91c1c;
-  --accent-danger-soft: #fef2f2;
-  --accent-amber: #a16207;
-  --accent-amber-soft: #fef9eb;
+  --ink-secondary: #5a6461;
+  --ink-tertiary: #87918e;
+  --brand: #0f7657;
+  --brand-hover: #0a5b42;
+  --brand-soft: #e9f5f0;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -43,17 +47,56 @@ body {
 .card-surface {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: 0 1px 2px rgba(17, 21, 20, 0.025);
 }
 
-.card-subtle {
-  background: var(--bg-subtle);
+.card-elevated {
+  background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  border-radius: 12px;
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px rgba(17, 21, 20, 0.03),
+    0 12px 32px -12px rgba(17, 21, 20, 0.08);
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.animate-marquee-paused {
+  animation-play-state: paused;
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 65s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-spin 90s linear infinite reverse;
 }
 
 ::selection {
-  background: #e4eee9;
+  background: #e3f2eb;
   color: #111514;
 }
