@@ -1,0 +1,106 @@
+{
+  "network": "preprod",
+  "deployedAt": "2026-12-10T17:23:05.311Z",
+  "operatorAddress": "addr_test1qrw7xafg59s37vt3rgnm7qpd703szsavar83dmcs2krkqy0qqyqqmnd0z7xzsljwaue07rwm73vv4na7qs5g5zma92nsl72t76",
+  "protocolSettings": {
+    "seedUtxo": {
+      "txHash": "232002a20a325788d960ef883b6debb8e23599abbf3374c8c1ab139aafc73aff",
+      "outputIndex": 0
+    },
+    "authKeyHash": "dde37528a1611f31711a27bf002df3e30143ace8cf16ef1055876011",
+    "applyDelay": 0
+  },
+  "protocolSettingsRef": {
+    "policyId": "258cb673f96b6c39b6d9fd4c7d51fd1c2c18e67e8c7322e8b056b173",
+    "tokenName": "73657474696e6773",
+    "address": "addr_test1wqjcednnl94kcwdkm875cl23l5wzcx8x06x8xghgkpttzucu0hkxu"
+  },
+  "initialParams": {
+    "pauseProtocol": false,
+    "feeBps": 25,
+    "feeCollector": "addr_test1qrs87u3y8j3x4a2ank9n5tckxqmtu5ydv7xjuhlvjuhmt3fuuqawksx5j64gt55cwhhfk8f5kr4m6scfyqawtd7dpgxs3t77jf",
+    "minFeeLovelace": "1000000"
+  },
+  "invoiceEscrow": {
+    "policyId": "5bfbc15e40888a6379dd0163c09fffed2efe17cbf44fad12ecf5fd66",
+    "address": "addr_test1wpdlhs27gzyg5cmem5qk8sylllkjalshe06yltgjan6l6es39l0re"
+  },
+  "vestingScriptAddress": "addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq",
+  "vault": {
+    "name": "Kola Commerce Treasury",
+    "walletSeedUtxo": {
+      "txHash": "0e4591d04c3fc9e8848b953ae34eaeecc38a626354432c2215c7e11431224b0e",
+      "outputIndex": 1
+    },
+    "walletTokenName": "7472656173757279",
+    "adminKeyHash": "dde37528a1611f31711a27bf002df3e30143ace8cf16ef1055876011",
+    "configSettings": {
+      "seedUtxo": {
+        "txHash": "e7a39e154f1938f44aed3b6f8251e33bc267af25dff7c52bac32ef40f48591ac",
+        "outputIndex": 1
+      },
+      "authKeyHash": "dde37528a1611f31711a27bf002df3e30143ace8cf16ef1055876011",
+      "applyDelay": 0
+    },
+    "walletConfig": {
+      "members": [
+        "dde37528a1611f31711a27bf002df3e30143ace8cf16ef1055876011"
+      ],
+      "threshold": 1
+    },
+    "periodIntervalMs": 86400000,
+    "maxSpendLovelace": "500000000",
+    "allowedRecipients": [
+      "addr_test1qzjux8w4zygdk34mp5zzg35jf5zu07csc0sk27f5renn9rdspf8yeha84e7tqxheuu88ttdz9sapxsqp7j9ancx5tzaq0jcxp5",
+      "addr_test1qzf3cxfpluqau7xql4nllct880p79gpe468tkemylufwvratt6p79ms2fxjk4k8uefrzfpzdrjl40lkldpjl5uhf6lpq7fwlc3",
+      "addr_test1qrs87u3y8j3x4a2ank9n5tckxqmtu5ydv7xjuhlvjuhmt3fuuqawksx5j64gt55cwhhfk8f5kr4m6scfyqawtd7dpgxs3t77jf",
+      "addr_test1qrw7xafg59s37vt3rgnm7qpd703szsavar83dmcs2krkqy0qqyqqmnd0z7xzsljwaue07rwm73vv4na7qs5g5zma92nsl72t76"
+    ],
+    "protocolSettings": {
+      "policyId": "258cb673f96b6c39b6d9fd4c7d51fd1c2c18e67e8c7322e8b056b173",
+      "tokenName": "73657474696e6773",
+      "address": "addr_test1wqjcednnl94kcwdkm875cl23l5wzcx8x06x8xghgkpttzucu0hkxu"
+    },
+    "walletPolicyId": "3e0d6b0b7d0693344324c9ecf77fd91a65b2c4d637de4bb2af25b8b1",
+    "walletAddress": "addr_test1wqlq66ct05rfxdzryny7eamlmydxtvky6cmaujaj4ujm3vgh2gx2a",
+    "periodLimitHash": "94a6ff93c2971a6e48c972d7e61500823c097f8a3706f102581802ab",
+    "allowListHash": "8416edc26ba719b8f6041686d3cbf8cbbe4cb3eb865878ac7de5cf8d",
+    "lintelPolicyHash": "aa5d3048b862a339fc393c6522682f95a1aaa5ff9a83828261fc24a3",
+    "configSettingsAddress": "addr_test1wpup993kgdk8c0calwacw6ldenpl5y3av8aj0zufsh243ggkf5nng",
+    "configSettingsPolicyId": "78129636436c7c3f1dfbbb876bedccc3fa123d61fb278b8985d558a1"
+  },
+  "demoContacts": [
+    {
+      "id": "sup-1",
+      "name": "Studio Kola Supply",
+      "category": "Packaging & Print",
+      "address": "addr_test1qzjux8w4zygdk34mp5zzg35jf5zu07csc0sk27f5renn9rdspf8yeha84e7tqxheuu88ttdz9sapxsqp7j9ancx5tzaq0jcxp5",
+      "verified": true
+    },
+    {
+      "id": "sup-2",
+      "name": "CloudGrid Logistics",
+      "category": "Cloud & Shipping",
+      "address": "addr_test1qzf3cxfpluqau7xql4nllct880p79gpe468tkemylufwvratt6p79ms2fxjk4k8uefrzfpzdrjl40lkldpjl5uhf6lpq7fwlc3",
+      "verified": true
+    },
+    {
+      "id": "emp-1",
+      "name": "Amina Bello (Ops Lead)",
+      "category": "Payroll Stream",
+      "address": "addr_test1qq2eq0yqzzld3eav8k52phq3jeen2x0lvk6fznwflff7fmlf6a530wzaqu06n5hxd69cxvnk7dt9hmfm66w7h364hwzqaz6ua7",
+      "verified": true
+    }
+  ],
+  "txHashes": {
+    "launchProtocolSettings": "e7a39e154f1938f44aed3b6f8251e33bc267af25dff7c52bac32ef40f48591ac",
+    "launchVaultConfig": "0e4591d04c3fc9e8848b953ae34eaeecc38a626354432c2215c7e11431224b0e",
+    "mintVault": "17198e4adcbeddb1f8633c578fa46f742776c97b7c81ecf138b00ca3fe5147fc",
+    "depositVault": "15eeeca8b62260143d73c29559aa7e3f49b1383b4e45ce0eec26768cf43930a9",
+    "batchPayout": "f586fd6bfc7b24c267752ae49b155719b513015b66b3cbbc58dbd214c8cefb0b",
+    "createInvoice1": "99c4e3d84d761d095338253afaee1391fd2ed546ea2b8ee35f4a55ff4a3fa271",
+    "createInvoice2": "dad6ad94c2d56982cac7f616ee9dbf28a53340b9b6ee36d8c83278b22196007a",
+    "createPayrollStream": "49aea838d7317863f1d5accd6f35e9f091e2c58bccb41c0d75be582edd118914",
+    "topUpVault": "14ac21c42368e4544018f4339a3cd7da100e6de290ed6828015d992e6e3a2e74"
+  }
+}

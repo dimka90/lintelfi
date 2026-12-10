@@ -87,9 +87,29 @@ Open **`http://localhost:3000`** to inspect live `preprod` vault balances, run t
 
 ## Deployed Contracts (Cardano `preprod`)
 
-> Deployment manifest is persisted in `deployments/preprod.json`. Run `just -f off-chain/Justfile deploy-demo` with a funded `preprod` wallet in `off-chain/.env.local` to deploy or refresh the live `preprod` instance.
+Full machine-readable deployment manifest: [`deployments/preprod.json`](deployments/preprod.json)
 
-*(Script addresses, policy IDs, and verified Cardanoscan `preprod` transaction proofs will be populated immediately upon `preprod` deployment.)*
+| Contract / Validator | Source | Policy ID / Script Hash | Preprod Script Address |
+|---|---|---|---|
+| **Global ProtocolSettings** (`settings_typed`) | `@contracts-library/meshjs` | `258cb673f96b6c39b6d9fd4c7d51fd1c2c18e67e8c7322e8b056b173` | [`addr_test1wqjced...u0hkxu`](https://preprod.cardanoscan.io/address/addr_test1wqjcednnl94kcwdkm875cl23l5wzcx8x06x8xghgkpttzucu0hkxu) |
+| **Company Treasury Vault** (`smart_wallet`) | `@contracts-library/meshjs` | `3e0d6b0b7d0693344324c9ecf77fd91a65b2c4d637de4bb2af25b8b1` | [`addr_test1wqlq66...h2gx2a`](https://preprod.cardanoscan.io/address/addr_test1wqlq66ct05rfxdzryny7eamlmydxtvky6cmaujaj4ujm3vgh2gx2a) |
+| **Vault M-of-N Signer Config** (`settings`) | `@contracts-library/meshjs` | `78129636436c7c3f1dfbbb876bedccc3fa123d61fb278b8985d558a1` | [`addr_test1wpup99...kf5nng`](https://preprod.cardanoscan.io/address/addr_test1wpup993kgdk8c0calwacw6ldenpl5y3av8aj0zufsh243ggkf5nng) |
+| **Rolling Period Spend Cap** (`lovelace_spending_period_limit`) | `@contracts-library/meshjs` | `94a6ff93c2971a6e48c972d7e61500823c097f8a3706f102581802ab` | *(withdraw-0 stake script)* |
+| **Recipient Allowlist** (`full_recipient_allow_list`) | `@contracts-library/meshjs` | `8416edc26ba719b8f6041686d3cbf8cbbe4cb3eb865878ac7de5cf8d` | *(withdraw-0 stake script)* |
+| **LintelFi Protocol Policy** (`lintel_policy.ak`) | Custom Aiken (Plutus V3) | `aa5d3048b862a339fc393c6522682f95a1aaa5ff9a83828261fc24a3` | *(withdraw-0 stake script)* |
+| **Invoice NFT Escrow** (`invoice_escrow.ak`) | Custom Aiken (Plutus V3) | `5bfbc15e40888a6379dd0163c09fffed2efe17cbf44fad12ecf5fd66` | [`addr_test1wpdlhs...39l0re`](https://preprod.cardanoscan.io/address/addr_test1wpdlhs27gzyg5cmem5qk8sylllkjalshe06yltgjan6l6es39l0re) |
+| **Continuous Payroll Vesting** (`vesting`) | `@contracts-library/meshjs` | — | [`addr_test1wq3duk...0mmkaq`](https://preprod.cardanoscan.io/address/addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq) |
+
+### Verified Live `preprod` Transactions
+
+- **Launch ProtocolSettings (`0.25%` fee, `1 ADA` floor, unpaused):** [`e7a39e15...48591ac`](https://preprod.cardanoscan.io/transaction/e7a39e154f1938f44aed3b6f8251e33bc267af25dff7c52bac32ef40f48591ac)
+- **Launch Vault M-of-N `WalletConfig`:** [`0e4591d0...1224b0e`](https://preprod.cardanoscan.io/transaction/0e4591d04c3fc9e8848b953ae34eaeecc38a626354432c2215c7e11431224b0e)
+- **Mint Treasury Vault + Register All 3 `withdraw-0` Policy Scripts:** [`17198e4a...e5147fc`](https://preprod.cardanoscan.io/transaction/17198e4adcbeddb1f8633c578fa46f742776c97b7c81ecf138b00ca3fe5147fc)
+- **Deposit `120 tADA` into Treasury Vault:** [`15eeeca8...43930a9`](https://preprod.cardanoscan.io/transaction/15eeeca8b62260143d73c29559aa7e3f49b1383b4e45ce0eec26768cf43930a9)
+- **Atomic 2-Supplier Batch Payout (`10 + 8 tADA` + `1 tADA` Protocol Fee):** [`f586fd6b...8cefb0b`](https://preprod.cardanoscan.io/transaction/f586fd6bfc7b24c267752ae49b155719b513015b66b3cbbc58dbd214c8cefb0b)
+- **Mint Open Supplier Invoice #1 NFT (`15 tADA`, NGN ref):** [`99c4e3d8...43fa271`](https://preprod.cardanoscan.io/transaction/99c4e3d84d761d095338253afaee1391fd2ed546ea2b8ee35f4a55ff4a3fa271)
+- **Mint Open Supplier Invoice #2 NFT (`12 tADA`, USD ref):** [`dad6ad94...196007a`](https://preprod.cardanoscan.io/transaction/dad6ad94c2d56982cac7f616ee9dbf28a53340b9b6ee36d8c83278b22196007a)
+- **Lock 30-Day Linear Payroll Vesting Stream (`30 tADA`):** [`49aea838...d118914`](https://preprod.cardanoscan.io/transaction/49aea838d7317863f1d5accd6f35e9f091e2c58bccb41c0d75be582edd118914)
 
 ---
 

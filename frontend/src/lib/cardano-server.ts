@@ -1,5 +1,12 @@
+import { setDefaultResultOrder } from "node:dns";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+
+try {
+  setDefaultResultOrder("ipv4first");
+} catch {
+  // Ignore on runtimes that disallow overriding DNS order
+}
 import {
   BlockfrostProvider,
   KoiosProvider,

@@ -1,5 +1,12 @@
+import { setDefaultResultOrder } from "node:dns";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+
+try {
+  setDefaultResultOrder("ipv4first");
+} catch {
+  // Ignore on runtimes that disallow overriding DNS order
+}
 
 import { config as loadDotenv } from "dotenv";
 import {
@@ -290,7 +297,7 @@ export async function waitForTx(
     } catch {
       // Not indexed yet
     }
-    await wait(2500);
+    await wait(provider instanceof YaciProvider ? 2000 : 5000);
   }
   throw new Error(`tx ${txHash} was not confirmed in time`);
 }

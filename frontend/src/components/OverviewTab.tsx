@@ -197,8 +197,12 @@ export function OverviewTab({
           <div className="sm:border-l sm:border-[#e6e8e6] sm:pl-6">
             <p className="text-xs text-[#5a6360]">Active Commitments</p>
             <p className="mt-1.5 text-lg font-semibold text-[#111514] tabular-nums">
-              {snapshot.invoices.length} Open Invoices ·{" "}
-              {snapshot.payrollStreams.length} Payroll Streams
+              {snapshot.invoices.length}{" "}
+              {snapshot.invoices.length === 1 ? "Open Invoice" : "Open Invoices"} ·{" "}
+              {snapshot.payrollStreams.length}{" "}
+              {snapshot.payrollStreams.length === 1
+                ? "Payroll Stream"
+                : "Payroll Streams"}
             </p>
             <p className="mt-2 text-xs text-[#87918d]">
               {vault.allowedRecipients.length} allowlisted addresses on{" "}
