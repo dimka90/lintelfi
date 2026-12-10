@@ -144,20 +144,34 @@ export function getCardanoServerContext(): {
       networkId,
     };
   }
-  if (blockfrostKey) {
+  if (demeterKey) {
+    let url: string;
+    if (/^https?:\/\//i.test(demeterKey)) {
+      const cleaned = demeterKey.replace(/\/+$/, "");
+      try {
+        const parsed = new URL(cleaned);
+        url =
+          parsed.pathname === "/" || parsed.pathname === ""
+            ? `${cleaned}/api/v0`
+            : cleaned;
+      } catch {
+        url = cleaned;
+      }
+    } else {
+      url = `https://${demeterKey}.cardano-${networkName}.blockfrost-m1.demeter.run/api/v0`;
+    }
     return {
-      provider: new BlockfrostProvider(blockfrostKey),
-      providerLabel: `Blockfrost (${networkName})`,
+      provider: new BlockfrostProvider(url),
+      providerLabel: `Demeter (${networkName})`,
       network: networkName,
       networkName,
       networkId,
     };
   }
-  if (demeterKey) {
-    const url = `https://${demeterKey}.cardano-${networkName}.blockfrost-m1.demeter.run/api/v0`;
+  if (blockfrostKey) {
     return {
-      provider: new BlockfrostProvider(url),
-      providerLabel: `Demeter (${networkName})`,
+      provider: new BlockfrostProvider(blockfrostKey),
+      providerLabel: `Blockfrost (${networkName})`,
       network: networkName,
       networkName,
       networkId,

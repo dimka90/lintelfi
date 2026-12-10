@@ -1,0 +1,15 @@
+.git
+.env.local
+**/.env.local
+off-chain/.env
+frontend/.env
+**/node_modules
+frontend/.next
+**/*.tsbuildinfo
+on-chain/build
+on-chain/plutus.json
+blueprint/plutus.json
+off-chain/dist
+off-chain/src/*.generated.ts
+devnet/.yaci-devnet.log
+devnet/logs

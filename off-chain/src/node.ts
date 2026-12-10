@@ -32,8 +32,21 @@ import { type VaultDeployment } from "./vault.js";
 const NETWORK_IDS = { preview: 0, preprod: 0, mainnet: 1 } as const;
 export type Network = keyof typeof NETWORK_IDS;
 
-const demeterUrl = (network: Network, apiKey: string) =>
-  `https://${apiKey}.cardano-${network}.blockfrost-m1.demeter.run/api/v0`;
+const demeterUrl = (network: Network, apiKey: string) => {
+  const trimmed = apiKey.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    const cleaned = trimmed.replace(/\/+$/, "");
+    try {
+      const parsed = new URL(cleaned);
+      return parsed.pathname === "/" || parsed.pathname === ""
+        ? `${cleaned}/api/v0`
+        : cleaned;
+    } catch {
+      return cleaned;
+    }
+  }
+  return `https://${trimmed}.cardano-${network}.blockfrost-m1.demeter.run/api/v0`;
+};
 
 export type ChainProvider = BlockfrostProvider | YaciProvider | KoiosProvider;
 
@@ -123,11 +136,6 @@ export function loadEnv(
   if (indexerUrl) {
     const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
     provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
-  } else if ((process.env.BLOCKFROST_API_KEY ?? "").trim()) {
-    provider = {
-      kind: "blockfrost",
-      keyOrUrl: process.env.BLOCKFROST_API_KEY!.trim(),
-    };
   } else if ((process.env.DEMETER_API_KEY ?? "").trim()) {
     provider = {
       kind: "blockfrost",
@@ -135,6 +143,11 @@ export function loadEnv(
         network in NETWORK_IDS ? network : "preprod",
         process.env.DEMETER_API_KEY!.trim(),
       ),
+    };
+  } else if ((process.env.BLOCKFROST_API_KEY ?? "").trim()) {
+    provider = {
+      kind: "blockfrost",
+      keyOrUrl: process.env.BLOCKFROST_API_KEY!.trim(),
     };
   } else {
     provider = {

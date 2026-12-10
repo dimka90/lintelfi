@@ -73,15 +73,25 @@ The live Yaci DevKit integration suite (`off-chain/src/lintelfi.integration.test
 
 ### 3. Run the Frontend Against Cardano `preprod`
 
-Copy `.env.example` to `.env.local` (or `frontend/.env.local`) and optionally add a Cardano `preprod` Blockfrost, Demeter, or Koios API key (if left blank, LintelFi connects automatically via Koios public `preprod`):
+Copy `.env.example` to `.env.local` (or `frontend/.env.local`) and optionally add a Cardano `preprod` **Demeter** (`DEMETER_API_KEY`), Blockfrost (`BLOCKFROST_API_KEY`), or Koios (`KOIOS_API_KEY`) key. If left blank, LintelFi connects automatically via Koios public `preprod`:
 
 ```bash
 cp .env.example .env.local
-# Optional: set BLOCKFROST_API_KEY=preprod... (or DEMETER_API_KEY / KOIOS_API_KEY)
+# Optional (recommended for fast preprod throughput):
+# DEMETER_API_KEY=dmtr_blockfrost1...
 just frontend
 ```
 
 Open **`http://localhost:3000`** to inspect live `preprod` vault balances, run the **5-Layer Invoice Scam Guard**, test the **Live Plutus V3 Compromised-Key Attack Simulator**, batch-settle open Invoice NFTs, and sign transactions with any CIP-30 wallet (Lace, Eternl, Nami, Yoroi) on `preprod`.
+
+### 4. Optional Docker / Railway Deployment
+
+The repository includes a root [`Dockerfile`](Dockerfile) and [`railway.json`](railway.json) that compile the Aiken Plutus V3 blueprint (`v1.1.24`), build `off-chain`, and serve the Next.js frontend on `0.0.0.0:${PORT:-3000}`:
+
+```bash
+docker build -t lintelfi .
+docker run -p 3000:3000 -e CARDANO_NETWORK=preprod -e DEMETER_API_KEY=... lintelfi
+```
 
 ---
 
