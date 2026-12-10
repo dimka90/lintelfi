@@ -1,20 +1,68 @@
-use cardano/address
+use cardano/address.{Address, Credential, Script}
 use cardano/assets.{add, from_lovelace, zero}
 use cardano/transaction.{
   InlineDatum, Input, NoDatum, Output, OutputReference, Transaction,
 }
 use contracts_library/settings/types.{SettingsDatum}
-use protocol_settings.{ProtocolSettings}
-
-pub const test_token_name = "hello world"
-
-pub const test_policy_id =
-  #"00000000000000000000000000000000000000000000000000000000"
+use protocol_settings.{LintelParams, ProtocolSettings}
 
 pub const test_settings_policy =
   #"11111111111111111111111111111111111111111111111111111111"
 
 pub const test_settings_token_name = "settings"
+
+pub const test_wallet_hash =
+  #"33333333333333333333333333333333333333333333333333333333"
+
+pub const test_wallet_token_name = "treasury"
+
+pub const test_policy_script_hash =
+  #"44444444444444444444444444444444444444444444444444444444"
+
+pub const test_escrow_hash =
+  #"55555555555555555555555555555555555555555555555555555555"
+
+pub const test_supplier_vkh =
+  #"66666666666666666666666666666666666666666666666666666666"
+
+pub const test_attacker_vkh =
+  #"77777777777777777777777777777777777777777777777777777777"
+
+pub const test_collector_vkh =
+  #"22222222222222222222222222222222222222222222222222222222"
+
+pub fn test_wallet_cred() -> Credential {
+  Script(test_wallet_hash)
+}
+
+pub fn test_wallet_address() -> Address {
+  address.from_script(test_wallet_hash)
+}
+
+pub fn test_escrow_address() -> Address {
+  address.from_script(test_escrow_hash)
+}
+
+pub fn test_collector_address() -> Address {
+  address.from_verification_key(test_collector_vkh)
+}
+
+pub fn test_supplier_address() -> Address {
+  address.from_verification_key(test_supplier_vkh)
+}
+
+pub fn test_attacker_address() -> Address {
+  address.from_verification_key(test_attacker_vkh)
+}
+
+pub fn default_params(pause_protocol: Bool) -> LintelParams {
+  LintelParams {
+    pause_protocol,
+    fee_bps: 25,
+    fee_collector: test_collector_address(),
+    min_fee_lovelace: 1_000_000,
+  }
+}
 
 pub fn mock_output_reference(index: Int) -> OutputReference {
   OutputReference {
@@ -27,7 +75,6 @@ pub fn mock_input(output_reference: OutputReference) -> Input {
   Input {
     output_reference,
     output: Output {
-      // A minimal payment address backed by a dummy verification-key hash.
       address: address.from_verification_key(
         #"00000000000000000000000000000000000000000000000000000000",
       ),
@@ -38,12 +85,10 @@ pub fn mock_input(output_reference: OutputReference) -> Input {
   }
 }
 
-/// The Settings UTxO as a reference input: the settings NFT plus ADA, with
-/// `pause_protocol` as the current value.
-pub fn mock_settings_input(pause_protocol: Bool) -> Input {
-  let current: Data = ProtocolSettings { pause_protocol }
+pub fn mock_settings_input(params: LintelParams) -> Input {
+  let current: Data = ProtocolSettings { params }
   Input {
-    output_reference: mock_output_reference(9),
+    output_reference: mock_output_reference(99),
     output: Output {
       address: address.from_script(test_settings_policy),
       value: from_lovelace(2_000_000)
@@ -54,7 +99,6 @@ pub fn mock_settings_input(pause_protocol: Bool) -> Input {
   }
 }
 
-/// A transaction carrying the Settings UTxO as a reference input.
-pub fn with_settings(tx: Transaction, pause_protocol: Bool) -> Transaction {
-  Transaction { ..tx, reference_inputs: [mock_settings_input(pause_protocol)] }
+pub fn with_settings(tx: Transaction, params: LintelParams) -> Transaction {
+  Transaction { ..tx, reference_inputs: [mock_settings_input(params)] }
 }

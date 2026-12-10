@@ -2,6 +2,9 @@
 /target/
 build/
 dist/
+.next/
+blueprint/plutus.json
+on-chain/plutus.json
 # Generated code (e.g. blueprint bundled into the off-chain library)
 *.generated.ts
 
@@ -10,9 +13,15 @@ node_modules/
 
 # Environment
 .env.local
-# The off-chain secrets file (MNEMONIC). The root .env is the shared
-# connection seam and is committed.
+# The off-chain / frontend secrets files (MNEMONIC, API keys). The root .env is
+# the shared connection seam and is committed.
 off-chain/.env
+frontend/.env
+
+# Local devnet runtime logs
+devnet/.yaci-devnet.log
+devnet/logs/
+devnet/yaci-cli.history
 
 # IDE
 .idea/

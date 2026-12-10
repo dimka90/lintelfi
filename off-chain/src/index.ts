@@ -1,11 +1,13 @@
-// Library entry point. Re-exports the framework-agnostic core so the package
-// can be imported from a backend or a frontend:
+// Browser-safe root entry point for `lintelfi-off-chain`.
+// Zero Node-only imports (no `node:fs` / `dotenv`) so both Next.js frontends
+// and Node backends can import this directly.
 //
-//   import { GiftCardContract, ProtocolSettings } from "lintelfi-off-chain";
-//
-// Node-only helpers (reading the blueprint from disk, building a wallet from
-// environment variables, persisting the Settings deployment) live behind the
-// "lintelfi-off-chain/node" subpath so they never reach a browser
-// bundle.
-export * from "./contract.js";
+// Node-only environment, provider, and deployment-file helpers live under
+// `lintelfi-off-chain/node` (`./node.js`).
+
+export * from "./blueprint.js";
 export * from "./settings.js";
+export * from "./vault.js";
+export * from "./invoice.js";
+export * from "./payroll.js";
+export * from "./copilot.js";

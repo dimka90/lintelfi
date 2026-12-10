@@ -4,17 +4,20 @@ import {
   deserializeAddress,
   deserializeDatum,
   type IFetcher,
+  type ISubmitter,
   mConStr0,
   mConStr1,
   networkConfig,
   type NetworkInput,
   resolveScriptHash,
+  serializeAddressObj,
   toMeshUtxo,
   TxBuilder,
   type TxWallet,
   type UTxO,
 } from "@meshsdk/core";
 import {
+  addressToData,
   applyParts,
   launchParts,
   proposalTiming,
@@ -26,58 +29,130 @@ import {
   settingsTypedScript,
 } from "@contracts-library/meshjs";
 
-import { findSettingsUtxo, type GiftCardProvider, type SettingsRef } from "./contract.js";
-
-// Version note: @contracts-library/meshjs (package.json) ships the Settings
-// validator that the on-chain code reads through contracts-library-aiken
-// (../on-chain/aiken.toml). Bump the two together.
+// Browser-safe off-chain bindings for LintelFi's global ProtocolSettings UTxO
+// (`settings_typed` from `@contracts-library/meshjs`).
 //
-// The protocol's Settings instance, driven through @contracts-library/meshjs
-// (beta). It holds one value, `{ pause_protocol: Bool }`, that the gift card's
-// `redeem` validator reads. Changing it takes two transactions: `propose` writes
-// the new value as pending, and `apply` makes it current once `applyDelay` ms
-// have passed since the proposal's validity window closed. The library gives
-// each transaction as Mesh `TxBuilder` parts; this module builds them, the same
-// way ./contract.ts builds the gift-card transactions.
-//
-// Like ./contract.ts, this module has no Node-only dependencies.
+// On-chain layout (on-chain/lib/protocol_settings.ak):
+//   LintelParams     = Constr 0 [pause_protocol: Bool, fee_bps: Int, fee_collector: Address, min_fee_lovelace: Int]
+//   ProtocolSettings = Constr 0 [params: LintelParams]
 
-/**
- * How long a propose transaction stays valid. It must outlast block production
- * (about 20 s on public networks) plus submission; apply waits for it to end.
- */
+export const MAX_FEE_BPS = 1000;
+export const BPS_DENOMINATOR = 10_000n;
+
+/** Default validity window for propose txs on public networks (180 s). */
 export const PROPOSE_TTL_MS = 180_000;
 
-/**
- * The chain's "now": the latest block's time (POSIX ms). Validity ranges built
- * from it never start ahead of the slot the node checks them against, as the
- * local clock can while the next block is pending.
- */
-export async function chainTime(fetcher: IFetcher): Promise<number> {
-  const block = await fetcher.get("blocks/latest");
-  return Number(block.time) * 1000;
-}
+/** Provider interface shared across MeshJS providers (Blockfrost, Yaci, Koios). */
+export type LintelProvider = IFetcher & ISubmitter;
 
-/**
- * Everything needed to re-derive a Settings instance: its one-shot seed UTxO,
- * the key that may propose and apply changes, and the apply delay. Persist it
- * (see `saveDeployment` in ./node.ts); gift cards are bound to it.
- */
+/** Reference to a deployed Settings UTxO (NFT policy + name + script address). */
+export type SettingsRef = {
+  policyId: string;
+  tokenName: string;
+  address: string;
+};
+
+/** Global LintelFi protocol parameters stored inside `ProtocolSettings.params`. */
+export type LintelParams = {
+  pauseProtocol: boolean;
+  feeBps: number;
+  feeCollector: string;
+  minFeeLovelace: bigint;
+};
+
+/** Seed & governance key needed to re-derive a Settings instance. */
 export type SettingsDeployment = {
   seedUtxo: { txHash: string; outputIndex: number };
-  /** Payment key hash allowed to propose and apply changes. */
   authKeyHash: string;
-  /** Minimum ms between a proposal's validity window and its apply. */
   applyDelay: number;
 };
 
-/** The current value and any pending proposal. */
-export type SettingsState = {
-  paused: boolean;
-  pending: { paused: boolean; applyAfter: number } | null;
+/** Decoded state of the global ProtocolSettings UTxO. */
+export type LintelSettingsState = {
+  current: LintelParams;
+  pending: { params: LintelParams; applyAfter: number } | null;
 };
 
-/** The contracts-library parameters of a deployment. */
+/**
+ * Calculate the on-chain protocol fee (lovelace) for a volume `amount`,
+ * matching `protocol_settings.calculate_fee` in Aiken exactly.
+ */
+export function calculateProtocolFee(amount: bigint, params: LintelParams): bigint {
+  if (params.feeBps <= 0 || amount <= 0n) return 0n;
+  const proportional =
+    (amount * BigInt(params.feeBps) + (BPS_DENOMINATOR - 1n)) / BPS_DENOMINATOR;
+  return proportional > params.minFeeLovelace ? proportional : params.minFeeLovelace;
+}
+
+/**
+ * Calculate the exact fee output required when a vault pays `netPayout` AND
+ * funds the protocol fee out of the vault itself (`outflow = netPayout + fee`).
+ * Guarantees `fee >= calculateProtocolFee(netPayout + fee, params)`.
+ */
+export function calculateGrossVaultFee(
+  netPayout: bigint,
+  params: LintelParams,
+): bigint {
+  if (params.feeBps <= 0 || netPayout <= 0n) return 0n;
+  const bps = BigInt(params.feeBps);
+  const denom = BPS_DENOMINATOR - bps;
+  const proportional = (netPayout * bps + (denom - 1n)) / denom;
+  return proportional > params.minFeeLovelace ? proportional : params.minFeeLovelace;
+}
+
+/**
+ * Chain "now" in POSIX ms. Works across Blockfrost/Demeter/Yaci (`blocks/latest`)
+ * and Koios (`tip`), falling back to local wall clock minus 20 s if neither
+ * endpoint is exposed.
+ */
+export async function chainTime(fetcher: IFetcher): Promise<number> {
+  try {
+    const block = await fetcher.get("blocks/latest");
+    if (block && Number.isFinite(Number(block.time))) {
+      return Number(block.time) * 1000;
+    }
+  } catch {
+    // Fall through to Koios tip check
+  }
+  try {
+    const tip = await fetcher.get("tip");
+    const first = Array.isArray(tip) ? tip[0] : tip;
+    if (first && Number.isFinite(Number(first.block_time))) {
+      return Number(first.block_time) * 1000;
+    }
+  } catch {
+    // Fall through to safe clock fallback
+  }
+  return Date.now() - 20_000;
+}
+
+/**
+ * Strip spurious indexer-computed `dataHash` from UTxOs that already carry an
+ * inline `plutusData` datum (Yaci Store can emit a `data_hash` whose CBOR
+ * map ordering differs from MeshJS's strict local re-hash check).
+ */
+export function normalizeInlineUtxo(utxo: UTxO): UTxO {
+  if (!utxo.output.plutusData || !utxo.output.dataHash) return utxo;
+  return {
+    ...utxo,
+    output: { ...utxo.output, dataHash: undefined },
+  };
+}
+
+/** Locate the Settings UTxO holding its identifying NFT, or undefined. */
+export async function findSettingsUtxo(
+  fetcher: IFetcher,
+  settings: SettingsRef,
+): Promise<UTxO | undefined> {
+  const utxos = await fetcher.fetchAddressUTxOs(
+    settings.address,
+    settings.policyId + settings.tokenName,
+  );
+  const found = utxos.find((u) => u.output.plutusData !== undefined);
+  return found ? normalizeInlineUtxo(found) : undefined;
+}
+
+/** Build `contracts-library` SettingsParams for a deployment. */
 export function settingsParams(deployment: SettingsDeployment): SettingsParams {
   const auth = { kind: "key", hash: deployment.authKeyHash } as const;
   return {
@@ -89,15 +164,12 @@ export function settingsParams(deployment: SettingsDeployment): SettingsParams {
   };
 }
 
-/**
- * The parameterised settings script. The typed variant only accepts values
- * shaped `Constr(0, [_])`, which `ProtocolSettings` is.
- */
+/** Parameterized `settings_typed` script for global `ProtocolSettings`. */
 export function settingsScriptFor(deployment: SettingsDeployment) {
   return settingsTypedScript(settingsParams(deployment));
 }
 
-/** The settings NFT and address the gift card's `redeem` validator reads. */
+/** Derive the global `SettingsRef` (policy ID, token name, address). */
 export function settingsRefFor(
   deployment: SettingsDeployment,
   networkId: number,
@@ -111,104 +183,131 @@ export function settingsRefFor(
 }
 
 /**
- * `ProtocolSettings { pause_protocol }` as Plutus data: `Constr 0 [Bool]`,
- * where `False` is `Constr 0 []` and `True` is `Constr 1 []`.
+ * Encode `ProtocolSettings { params: LintelParams }` to Plutus Data:
+ * `Constr 0 [Constr 0 [pauseBool, feeBps, feeCollectorAddr, minFeeLovelace]]`.
  */
-export function protocolSettingsData(paused: boolean): Data {
-  return mConStr0([paused ? mConStr1([]) : mConStr0([])]);
+export function protocolSettingsData(params: LintelParams): Data {
+  if (!Number.isInteger(params.feeBps) || params.feeBps < 0 || params.feeBps > MAX_FEE_BPS) {
+    throw new Error(`feeBps must be an integer between 0 and ${MAX_FEE_BPS}`);
+  }
+  if (params.minFeeLovelace < 0n) {
+    throw new Error("minFeeLovelace must be non-negative");
+  }
+  const inner = mConStr0([
+    params.pauseProtocol ? mConStr1([]) : mConStr0([]),
+    params.feeBps,
+    addressToData(params.feeCollector),
+    params.minFeeLovelace,
+  ]);
+  return mConStr0([inner]);
 }
 
 type PlutusJson = {
   constructor?: number | bigint;
   fields?: PlutusJson[];
   int?: number | bigint;
+  bytes?: string;
 };
 
-/**
- * A Plutus constructor index, or null for any other value. Every JS object
- * inherits a `constructor` property, so check its type, not its presence.
- */
 function constrIndex(value: PlutusJson | undefined): number | null {
   const index = value?.constructor;
   return typeof index === "number" || typeof index === "bigint" ? Number(index) : null;
 }
 
-function decodePaused(value: PlutusJson | undefined): boolean {
-  const flag = constrIndex(value?.fields?.[0]);
-  if (constrIndex(value) !== 0 || (flag !== 0 && flag !== 1)) {
-    throw new Error("Settings value is not a ProtocolSettings record");
-  }
-  return flag === 1;
-}
-
-/** Plutus `Option`: `Constr 0 [x]` is Some(x), `Constr 1 []` is None. */
 function decodeOption(value: PlutusJson | undefined): PlutusJson | null {
   return constrIndex(value) === 0 ? (value?.fields?.[0] ?? null) : null;
 }
 
-/** Decode the Settings UTxO's inline datum. */
-export function decodeSettings(datumCbor: string): {
-  state: SettingsState;
-  datum: SettingsDatum;
-} {
+function decodeLintelParams(
+  wrapper: PlutusJson | undefined,
+  networkId: 0 | 1,
+): LintelParams {
+  if (constrIndex(wrapper) !== 0 || !wrapper?.fields?.[0]) {
+    throw new Error("Settings value is not a ProtocolSettings wrapper");
+  }
+  const inner = wrapper.fields[0];
+  if (constrIndex(inner) !== 0 || (inner.fields?.length ?? 0) !== 4) {
+    throw new Error("ProtocolSettings.params is not a 4-field LintelParams record");
+  }
+  const [pauseNode, feeBpsNode, collectorNode, minFeeNode] = inner.fields!;
+  const pauseFlag = constrIndex(pauseNode);
+  if (pauseFlag !== 0 && pauseFlag !== 1) {
+    throw new Error("LintelParams.pause_protocol is not a Bool");
+  }
+  if (feeBpsNode?.int === undefined || minFeeNode?.int === undefined) {
+    throw new Error("LintelParams fee fields must be integers");
+  }
+  const feeCollector = serializeAddressObj(collectorNode as never, networkId);
+  return {
+    pauseProtocol: pauseFlag === 1,
+    feeBps: Number(feeBpsNode.int),
+    feeCollector,
+    minFeeLovelace: BigInt(minFeeNode.int),
+  };
+}
+
+/** Decode a LintelFi `settings_typed` UTxO's inline datum CBOR. */
+export function decodeLintelSettings(
+  datumCbor: string,
+  networkId: 0 | 1 = 0,
+): { state: LintelSettingsState; datum: SettingsDatum } {
   const json = deserializeDatum<PlutusJson>(datumCbor);
-  const [current, next, nextApply] = json.fields ?? [];
-  const paused = decodePaused(current);
-  const nextValue = decodeOption(next);
-  const nextApplyValue = decodeOption(nextApply);
+  const [currentNode, nextNode, nextApplyNode] = json.fields ?? [];
+  const current = decodeLintelParams(currentNode, networkId);
+  const nextValue = decodeOption(nextNode);
+  const nextApplyValue = decodeOption(nextApplyNode);
   const pending =
     nextValue && nextApplyValue?.int !== undefined
-      ? { paused: decodePaused(nextValue), applyAfter: Number(nextApplyValue.int) }
+      ? {
+          params: decodeLintelParams(nextValue, networkId),
+          applyAfter: Number(nextApplyValue.int),
+        }
       : null;
   return {
-    state: { paused, pending },
+    state: { current, pending },
     datum: {
-      current: protocolSettingsData(paused),
-      next: pending ? protocolSettingsData(pending.paused) : null,
+      current: protocolSettingsData(current),
+      next: pending ? protocolSettingsData(pending.params) : null,
       nextApply: pending ? pending.applyAfter : null,
     },
   };
 }
 
-/** The payment key hash behind a change address. */
-function paymentKeyHash(address: string): string {
+/** Extract the 28-byte payment key hash from a bech32 address. */
+export function paymentKeyHash(address: string): string {
   const { pubKeyHash } = deserializeAddress(address);
-  if (!pubKeyHash) throw new Error("The wallet's change address has no payment key");
+  if (!pubKeyHash) throw new Error(`Address ${address} has no payment key hash`);
   return pubKeyHash;
 }
 
 export type SettingsInput = {
-  /**
-   * Reads chain state (UTxOs, protocol parameters, cost models) and submits.
-   * Give the wallet the same provider object (see `GiftCardProvider`).
-   */
-  provider: GiftCardProvider;
-  /** The wallet that pays, signs, and holds the key that may change Settings. */
+  provider: LintelProvider;
   wallet: TxWallet;
-  /**
-   * "preview", "preprod", "mainnet", or a devnet's `customNetwork(...)` (see
-   * `resolveNetwork` in ./node.ts). Its slot clock turns the propose/apply
-   * validity ranges into slots, and the local evaluator runs the scripts on it.
-   */
   network: NetworkInput;
 };
 
 /**
- * Build the transaction that launches a new Settings instance owned by the
- * wallet's key: it spends a wallet UTxO as the one-shot seed, mints the settings
- * NFT and locks it with `{ pause_protocol: paused }`. Returns the built, UNSIGNED
- * transaction (`await built.sign()` then `await built.submit()`) and the
- * deployment to persist once it is submitted.
+ * Build the unsigned transaction that launches LintelFi's global
+ * `ProtocolSettings` UTxO (`settings_typed`).
  */
-export async function launchSettings(
-  input: SettingsInput & { applyDelay?: number; paused?: boolean },
-): Promise<{ built: BuiltTx; deployment: SettingsDeployment }> {
+export async function launchLintelSettings(
+  input: SettingsInput & {
+    params?: Partial<LintelParams>;
+    applyDelay?: number;
+  },
+): Promise<{ built: BuiltTx; deployment: SettingsDeployment; initialParams: LintelParams }> {
   const builder = new TxBuilder({ network: input.network, provider: input.provider });
   const { utxos, changeAddress } = await builder.readPayer(input.wallet);
   const seed = utxos[0];
   if (seed === undefined) throw new Error("No UTxOs found in wallet");
 
   const authKeyHash = paymentKeyHash(changeAddress);
+  const initialParams: LintelParams = {
+    pauseProtocol: input.params?.pauseProtocol ?? false,
+    feeBps: input.params?.feeBps ?? 25,
+    feeCollector: input.params?.feeCollector ?? changeAddress,
+    minFeeLovelace: input.params?.minFeeLovelace ?? 1_000_000n,
+  };
   const deployment: SettingsDeployment = {
     seedUtxo: { txHash: seed.txHash, outputIndex: seed.outputIndex },
     authKeyHash,
@@ -219,81 +318,90 @@ export async function launchSettings(
     script: settingsScriptFor(deployment),
     seedUtxo: toMeshUtxo(seed),
     datum: {
-      current: protocolSettingsData(input.paused ?? false),
+      current: protocolSettingsData(initialParams),
       next: null,
       nextApply: null,
     },
     applyAuth: { kind: "key", hash: authKeyHash },
     networkId: networkConfig(input.network).networkId === 1 ? 1 : 0,
+    minUtxoLovelace: 2_500_000n,
   });
   const built = await builder.build(parts, { payer: input.wallet });
-  return { built, deployment };
+  return { built, deployment, initialParams };
 }
 
-/** A launched Settings instance: read it, propose a change, apply it. */
-export class ProtocolSettings {
+/** High-level wrapper for reading and updating global `ProtocolSettings`. */
+export class LintelSettingsContract {
   readonly ref: SettingsRef;
+  readonly networkId: 0 | 1;
   private readonly input: SettingsInput;
   private readonly deployment: SettingsDeployment;
   private readonly builder: TxBuilder;
+  private readonly proposeTtlMs: number;
 
-  constructor(input: SettingsInput & { deployment: SettingsDeployment }) {
+  constructor(
+    input: SettingsInput & {
+      deployment: SettingsDeployment;
+      proposeTtlMs?: number;
+    },
+  ) {
     this.input = input;
     this.deployment = input.deployment;
-    this.ref = settingsRefFor(input.deployment, networkConfig(input.network).networkId);
+    this.networkId = networkConfig(input.network).networkId === 1 ? 1 : 0;
+    this.ref = settingsRefFor(input.deployment, this.networkId);
     this.builder = new TxBuilder({ network: input.network, provider: input.provider });
+    this.proposeTtlMs = input.proposeTtlMs ?? PROPOSE_TTL_MS;
   }
 
-  /** The Settings UTxO and its decoded datum. */
-  async fetch(): Promise<{ utxo: UTxO; state: SettingsState; datum: SettingsDatum }> {
+  async fetch(): Promise<{ utxo: UTxO; state: LintelSettingsState; datum: SettingsDatum }> {
     const utxo = await findSettingsUtxo(this.input.provider, this.ref);
     if (utxo === undefined) {
       throw new Error(
-        `Settings UTxO not found at ${this.ref.address}. ` +
-          "Launch it first (`just settings-init`).",
+        `LintelFi ProtocolSettings UTxO not found at ${this.ref.address}. Launch it first.`,
       );
     }
-    return { utxo, ...decodeSettings(utxo.output.plutusData!) };
+    return { utxo, ...decodeLintelSettings(utxo.output.plutusData!, this.networkId) };
   }
 
-  /** The current value and any pending proposal. */
-  async read(): Promise<SettingsState> {
+  async read(): Promise<LintelSettingsState> {
     return (await this.fetch()).state;
   }
 
-  /**
-   * Build the transaction that proposes `{ pause_protocol: paused }`, valid
-   * from `now` (default: the chain's). Returns the built, UNSIGNED transaction
-   * and the earliest time (POSIX ms) it can be applied.
-   */
-  async proposePaused(
-    paused: boolean,
-    now?: number,
+  async proposeParams(
+    nextParams: LintelParams,
+    options?: { now?: number; ttlMs?: number },
   ): Promise<{ built: BuiltTx; applyAfter: number }> {
-    const validFrom = now ?? (await chainTime(this.input.provider));
+    const validFrom = options?.now ?? (await chainTime(this.input.provider));
+    const ttlMs = options?.ttlMs ?? this.proposeTtlMs;
     const { utxo, datum } = await this.fetch();
     const timing = {
       validFrom,
       applyDelay: this.deployment.applyDelay,
-      ttlMs: PROPOSE_TTL_MS,
+      ttlMs,
     };
     const parts = proposeParts({
       ...timing,
       script: settingsScriptFor(this.deployment),
       settingsUtxo: utxo,
       datum,
-      newValue: protocolSettingsData(paused),
+      newValue: protocolSettingsData(nextParams),
       proposeAuth: { kind: "key", hash: this.deployment.authKeyHash },
     });
     const built = await this.builder.build(parts, { payer: this.input.wallet });
     return { built, applyAfter: proposalTiming(timing).nextApply };
   }
 
-  /**
-   * Build the transaction that makes the pending proposal current, valid from
-   * `now` (default: the chain's). Fails if there is none, or if that time has
-   * not reached its `applyAfter`. Returns the built, UNSIGNED transaction.
-   */
+  async proposePaused(
+    paused: boolean,
+    options?: { now?: number; ttlMs?: number },
+  ): Promise<{ built: BuiltTx; applyAfter: number }> {
+    const { state } = await this.fetch();
+    return this.proposeParams(
+      { ...state.current, pauseProtocol: paused },
+      options,
+    );
+  }
+
   async apply(now?: number): Promise<BuiltTx> {
     const validFrom = now ?? (await chainTime(this.input.provider));
     const { utxo, datum } = await this.fetch();

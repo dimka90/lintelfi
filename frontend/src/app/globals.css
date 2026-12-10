@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #f7f7f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2f3f1;
+  --border-hairline: #e6e8e6;
+  --border-strong: #d3d7d4;
+  --ink-primary: #111514;
+  --ink-secondary: #5a6360;
+  --ink-tertiary: #87918d;
+  --accent-emerald: #0f7657;
+  --accent-emerald-soft: #eaf5f0;
+  --accent-danger: #b91c1c;
+  --accent-danger-soft: #fef2f2;
+  --accent-amber: #a16207;
+  --accent-amber-soft: #fef9eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-surface {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(17, 21, 20, 0.025);
+}
+
+.card-subtle {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+}
+
+::selection {
+  background: #e4eee9;
+  color: #111514;
+}

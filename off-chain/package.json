@@ -1,7 +1,7 @@
 {
   "name": "lintelfi-off-chain",
   "version": "0.0.0",
-  "description": "Off-chain GiftCard + contracts-library Settings bindings for lintelfi — importable as a library",
+  "description": "Off-chain MeshJS + contracts-library bindings for LintelFi smart treasury, invoice escrow, and payroll streaming",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",

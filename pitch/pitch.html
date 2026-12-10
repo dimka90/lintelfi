@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>LintelFi — Business & Protocol Pitch</title>
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #111514;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      padding: 18mm 20mm;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom: 1px solid #e6e8e6;
+      background: #ffffff;
+    }
+    .slide:last-child { page-break-after: auto; border-bottom: none; }
+    .kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0f7657;
+    }
+    h1 { font-size: 40px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; margin-top: 10px; }
+    h2 { font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; margin-top: 8px; }
+    p.lead { font-size: 16px; line-height: 1.55; color: #5a6360; max-width: 780px; margin-top: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 22px; }
+    .card {
+      border: 1px solid #e6e8e6;
+      border-radius: 14px;
+      padding: 18px 20px;
+      background: #fafaf9;
+    }
+    .card-white {
+      border: 1px solid #e6e8e6;
+      border-radius: 14px;
+      padding: 18px 20px;
+      background: #ffffff;
+    }
+    .card h3 { font-size: 15px; font-weight: 600; color: #111514; }
+    .card p, .card-white p { font-size: 13px; line-height: 1.5; color: #5a6360; margin-top: 6px; }
+    .metric { font-size: 32px; font-weight: 700; color: #111514; font-family: "IBM Plex Mono", monospace; }
+    .mono { font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #eaf5f0;
+      color: #0f7657;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e6e8e6; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #87918d; font-weight: 600; }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e6e8e6;
+      padding-top: 10px;
+      font-size: 11px;
+      color: #87918d;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Slide 1: Cover -->
+  <section class="slide">
+    <div>
+      <span class="pill">Cardano DevX Hackathon · Plutus V3 + ContractsLibrary</span>
+      <h1 style="margin-top: 26px;">LintelFi</h1>
+      <h2 style="font-weight: 500; color: #5a6360; margin-top: 8px;">
+        Policy-Enforced Smart Treasury, Invoice Escrow &amp; Payroll Streaming on Cardano
+      </h2>
+      <p class="lead" style="margin-top: 20px;">
+        The financial operating layer where businesses, DAOs, and AI finance agents pay approved suppliers, batch-settle verifiable NFT invoices, and stream payroll — strictly inside spending rules enforced by Cardano's ledger, never by trust in an off-chain backend.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="metric">8</div>
+        <h3 style="margin-top: 6px;">Composed Plutus V3 Validators</h3>
+        <p>6 audited ContractsLibrary primitives + 2 custom Aiken validators (<span class="mono">lintel_policy</span>, <span class="mono">invoice_escrow</span>).</p>
+      </div>
+      <div class="card">
+        <div class="metric">0.25%</div>
+        <h3 style="margin-top: 6px;">On-Chain Protocol Revenue</h3>
+        <p>Governance-controlled fee enforced cryptographically inside every vault spend and invoice settlement.</p>
+      </div>
+      <div class="card">
+        <div class="metric">100%</div>
+        <h3 style="margin-top: 6px;">Verified Adversarial Tests</h3>
+        <p>29 Aiken checks + 12 off-chain tests + 6 live Yaci DevKit E2E &amp; compromised-key rejection proofs.</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Solo Builder: Filibus Yilrit Dimka (github.com/dimka90/lintelfi)</span>
+      <span>Slide 1 / 6</span>
+    </div>
+  </section>
+
+  <!-- Slide 2: The Problem -->
+  <section class="slide">
+    <div>
+      <div class="kicker">01 · The Problem</div>
+      <h2>Businesses &amp; DAOs cannot safely delegate treasury payouts to staff or AI agents</h2>
+      <p class="lead">
+        Cardano has hundreds of Catalyst-funded teams, stake pool collectives, African cross-border merchants, and Web3 DAOs managing operational budgets — yet every day they face an impossible choice between slow multisig bottlenecks and catastrophic hot-wallet risk.
+      </p>
+      <div class="grid-3">
+        <div class="card-white">
+          <h3>1. All-or-Nothing Private Keys</h3>
+          <p>Giving an ops manager or AI agent a hot wallet exposes 100% of treasury funds to key theft, prompt injection, or spoofed supplier invoices.</p>
+        </div>
+        <div class="card-white">
+          <h3>2. Manual Invoice Chaos &amp; Double-Pay</h3>
+          <p>Suppliers send PDFs over email/WhatsApp. Teams accidentally overpay, double-pay, or wire funds to attacker-swapped wallet addresses.</p>
+        </div>
+        <div class="card-white">
+          <h3>3. Fragmented Payroll &amp; Zero Auditability</h3>
+          <p>Paying contractors one-by-one wastes fees and time, lacks continuous linear vesting, and leaves treasurers without verifiable on-chain receipts.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>LintelFi · Cardano Smart Treasury</span>
+      <span>Slide 2 / 6</span>
+    </div>
+  </section>
+
+  <!-- Slide 3: The Cardano-Native Solution -->
+  <section class="slide">
+    <div>
+      <div class="kicker">02 · The Solution</div>
+      <h2>Ledger-enforced treasury guardrails that even a compromised key cannot bypass</h2>
+      <p class="lead">
+        LintelFi leverages Cardano's eUTxO determinism and IOG's ContractsLibrary <span class="mono">withdraw-0</span> architecture so every payout, invoice settlement, and payroll stream is verified atomically on-chain.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Guarded Smart Treasury (<span class="mono">smart_wallet</span> + 3 Policies)</h3>
+          <p>Combines M-of-N owner floor with <span class="mono">lovelace_spending_period_limit</span> (rolling 24h/weekly cap), <span class="mono">full_recipient_allow_list</span> (cryptographic supplier whitelist), and custom <span class="mono">lintel_policy</span> (emergency kill-switch + mandatory 0.25% protocol fee). Supports atomic multi-supplier batch payouts in 1 tx.</p>
+        </div>
+        <div class="card">
+          <h3>Verifiable NFT Invoice Escrow (<span class="mono">invoice_escrow.ak</span>)</h3>
+          <p>Each supplier invoice mints a unique one-shot NFT (<span class="mono">blake2b_256(seed_ref)</span>). Settling burns the NFT (preventing double-pay), pins a <span class="mono">SettledReceipt { invoice_ref }</span> inline datum to each payout (blocking double-satisfaction), and batch-settles multiple invoices in 1 atomic tx.</p>
+        </div>
+        <div class="card">
+          <h3>Continuous Payroll Streaming (<span class="mono">vesting</span>)</h3>
+          <p>Employers lock ADA schedules linearly via ContractsLibrary <span class="mono">vesting</span>. Employees claim accrued salary anytime while unvested funds stay schedule-protected and recoverable after <span class="mono">recovery_time</span>.</p>
+        </div>
+        <div class="card">
+          <h3>AI Copilot + 5-Layer Scam Guard</h3>
+          <p>Plain-English payment &amp; invoice parsing screens for prompt injection and spoofed addresses off-chain — while Cardano's Plutus V3 validators guarantee hard enforcement on-chain even if the UI or agent key is compromised.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>LintelFi · Architecture &amp; Security</span>
+      <span>Slide 3 / 6</span>
+    </div>
+  </section>
+
+  <!-- Slide 4: Business Model & Unit Economics -->
+  <section class="slide">
+    <div>
+      <div class="kicker">03 · Business Model &amp; Profitability</div>
+      <h2>Protocol-native revenue enforced on-chain from Transaction #1</h2>
+      <p class="lead">
+        Unlike typical hackathon demos with speculative tokenomics, LintelFi's revenue mechanism is already deployed in Plutus V3: every vault disbursement and invoice settlement routes an on-chain fee directly to <span class="mono">ProtocolSettings.fee_collector</span>.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Revenue Stream</th>
+            <th>Pricing</th>
+            <th>Enforcement Mechanism</th>
+            <th>Target Customer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Protocol Settlement Fee</strong></td>
+            <td class="mono">0.25% (25 bps, 1 ADA floor)</td>
+            <td>On-chain Plutus V3 (<span class="mono">lintel_policy</span> &amp; <span class="mono">invoice_escrow</span>), tunable via <span class="mono">settings_typed</span></td>
+            <td>All vaults &amp; invoice settlements</td>
+          </tr>
+          <tr>
+            <td><strong>DAO &amp; Catalyst Treasury SaaS</strong></td>
+            <td class="mono">$99 – $299 / month</td>
+            <td>Multi-department vaults, accounting exports, custom M-of-N approvals &amp; audit logs</td>
+            <td>Project Catalyst funded teams, Cardano DAOs, SPO collectives</td>
+          </tr>
+          <tr>
+            <td><strong>Emerging-Market Fiat Rail Add-On</strong></td>
+            <td class="mono">0.35% FX / payout spread</td>
+            <td>Cardano stablecoin (USDM / USDA / DJED) to licensed local bank off-ramp partners</td>
+            <td>African &amp; LatAm import/export SMEs, remote dev studios</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="grid-3" style="margin-top: 18px;">
+        <div class="card">
+          <div class="metric">$45K</div>
+          <p><strong>Year 1 Target ARR</strong> — 50 Catalyst/DAO treasuries paying $3M/mo volume at 0.25% + SaaS seats.</p>
+        </div>
+        <div class="card">
+          <div class="metric">$360K</div>
+          <p><strong>Year 2 Target ARR</strong> — 300 SMEs &amp; DAOs processing $10M/mo in stablecoin supplier &amp; payroll flows.</p>
+        </div>
+        <div class="card">
+          <div class="metric">&lt;$2K/mo</div>
+          <p><strong>Lean Infrastructure Cost</strong> — Serverless indexer + Cardano node fees borne by transaction submitters.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>LintelFi · Unit Economics</span>
+      <span>Slide 4 / 6</span>
+    </div>
+  </section>
+
+  <!-- Slide 5: Go-To-Market & Mainnet Roadmap -->
+  <section class="slide">
+    <div>
+      <div class="kicker">04 · Go-To-Market &amp; Cardano Mainnet Roadmap</div>
+      <h2>From Preprod MVP to Cardano Mainnet Production in 90 Days</h2>
+      <div class="grid-3" style="margin-top: 24px;">
+        <div class="card-white">
+          <span class="pill">Phase 1 · Days 1–30</span>
+          <h3 style="margin-top: 10px;">Mainnet Launch &amp; Stablecoin Support</h3>
+          <p>Extend <span class="mono">lintel_policy</span> &amp; <span class="mono">invoice_escrow</span> to support CIP-68 / Cardano native stablecoins (USDM, USDA, iUSD) alongside ADA. Complete independent Aiken validator audit and deploy CIP-33 reference scripts on Cardano Mainnet.</p>
+        </div>
+        <div class="card-white">
+          <span class="pill">Phase 2 · Days 31–60</span>
+          <h3 style="margin-top: 10px;">Catalyst &amp; DAO Design Partners</h3>
+          <p>Onboard first 20 Project Catalyst funded teams and Cardano DAOs with zero-friction milestone-gated treasury payouts, supplier invoice NFT receipts, and transparent public audit links.</p>
+        </div>
+        <div class="card-white">
+          <span class="pill">Phase 3 · Days 61–90</span>
+          <h3 style="margin-top: 10px;">Licensed Local Fiat Off-Ramps</h3>
+          <p>Connect verified Cardano stablecoin treasury payouts with regulated local fiat rails across Nigeria, Kenya, and Europe — turning LintelFi into the default programmable business account on Cardano.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>LintelFi · Mainnet Roadmap</span>
+      <span>Slide 5 / 6</span>
+    </div>
+  </section>
+
+  <!-- Slide 6: Proof of Execution -->
+  <section class="slide">
+    <div>
+      <div class="kicker">05 · Proof of Execution</div>
+      <h2>Working end-to-end today — built solo, verified on Yaci DevKit &amp; Cardano Preprod</h2>
+      <div class="grid-2" style="margin-top: 22px;">
+        <div class="card">
+          <h3>Reproducible Engineering</h3>
+          <p>
+            • <span class="mono">just build</span> — compiles Aiken Plutus V3 blueprint, MeshJS off-chain SDK, and Next.js frontend.<br/>
+            • <span class="mono">just test</span> — runs 29 Aiken checks, 12 off-chain unit tests, and 6 live Yaci DevKit E2E suites including live compromised-key &amp; double-satisfaction rejections.<br/>
+            • <span class="mono">just frontend</span> — launches the pure-white web app against live Cardano <span class="mono">preprod</span> with Blockfrost, Demeter, or Koios and CIP-30 signing.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Why LintelFi Wins on Cardano</h3>
+          <p>
+            • Showcases Cardano eUTxO superpowers impossible in basic EVM multisigs: deterministic atomic batch payouts, single-tx multi-invoice NFT burning with <span class="mono">SettledReceipt</span> anti-double-satisfaction, and composable <span class="mono">withdraw-0</span> policy modules.<br/>
+            • Built cleanly on IOG's <span class="mono">contracts-library</span> v0.2.0 (<span class="mono">smart_wallet</span>, <span class="mono">settings_typed</span>, <span class="mono">vesting</span>) plus two original Aiken validators.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>github.com/dimka90/lintelfi · Filibus Yilrit Dimka</span>
+      <span>Slide 6 / 6</span>
+    </div>
+  </section>
+
+</body>
+</html>
