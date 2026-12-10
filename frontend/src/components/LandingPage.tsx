@@ -21,7 +21,6 @@ import {
   Wallet,
 } from "lucide-react";
 import {
-  cardanoscanAddrUrl,
   cardanoscanTxUrl,
   lovelaceToAda,
   type ProtocolSnapshot,
@@ -217,24 +216,24 @@ export function LandingPage({
             </div>
           </div>
 
-          {/* Right Architectural eUTxO Constellation — generous large tactile cards */}
-          <div className="relative mx-auto w-full max-w-[650px] lg:col-span-7">
-            <div className="relative h-[520px] w-full sm:h-[550px]">
+          {/* Right Architectural eUTxO Constellation — tight, cohesive cluster */}
+          <div className="relative mx-auto w-full max-w-[590px] lg:col-span-7">
+            <div className="relative h-[510px] w-full sm:h-[530px]">
               {/* Subtle orbital rings */}
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="animate-orbit-slow h-[410px] w-[410px] rounded-full border border-dashed border-[#0f7657]/18" />
+                <div className="animate-orbit-slow h-[370px] w-[370px] rounded-full border border-dashed border-[#0f7657]/18" />
               </div>
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="animate-orbit-reverse h-[280px] w-[280px] rounded-full border border-[#111514]/[0.07]" />
+                <div className="animate-orbit-reverse h-[250px] w-[250px] rounded-full border border-[#111514]/[0.07]" />
               </div>
 
               {/* Floating emerald badge */}
-              <div className="absolute right-8 top-0 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-[#0f7657] text-white shadow-[0_8px_20px_-4px_rgba(15,118,87,0.45)]">
+              <div className="absolute right-10 top-2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-[#0f7657] text-white shadow-[0_8px_20px_-4px_rgba(15,118,87,0.45)]">
                 <span className="font-mono text-base font-semibold">₳</span>
               </div>
 
               {/* Card 1 (Top-left): Live Smart Treasury Vault */}
-              <div className="card-elevated absolute left-0 top-2 z-10 w-[290px] -rotate-2 p-6 sm:left-3 sm:w-[318px]">
+              <div className="card-elevated absolute left-4 top-4 z-10 w-[285px] -rotate-2 p-6 sm:left-8 sm:w-[300px]">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#87918e]">
                     Smart Treasury Vault
@@ -255,8 +254,8 @@ export function LandingPage({
                 </div>
               </div>
 
-              {/* Card 2 (Right): One-Shot Invoice NFT */}
-              <div className="card-elevated absolute right-0 top-[92px] z-10 w-[235px] rotate-2 p-5 sm:w-[252px]">
+              {/* Card 2 (Right): One-Shot Invoice NFT — tucked close to center */}
+              <div className="card-elevated absolute right-2 top-[96px] z-10 w-[228px] rotate-2 p-5 sm:right-4 sm:w-[240px]">
                 <div className="flex items-center justify-between">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e9f5f0] text-[#0f7657]">
                     <FileText className="h-4 w-4" />
@@ -279,9 +278,9 @@ export function LandingPage({
                 </div>
               </div>
 
-              {/* Center-Left Bridge Pill — clear spacing from Invoice NFT card */}
-              <div className="card-elevated absolute left-8 top-[224px] z-20 flex items-center gap-3 whitespace-nowrap rounded-2xl px-5 py-3 sm:left-12">
-                <LintelMark size={28} />
+              {/* Center Bridge Pill — nestled tightly between all 3 cards */}
+              <div className="card-elevated absolute left-14 top-[220px] z-20 flex items-center gap-3 whitespace-nowrap rounded-2xl px-4 py-2.5 sm:left-[72px]">
+                <LintelMark size={26} />
                 <div className="leading-tight">
                   <p className="text-[13px] font-semibold text-[#111514]">
                     LintelFi
@@ -293,7 +292,7 @@ export function LandingPage({
               </div>
 
               {/* Card 3 (Bottom-left): Live Cycling Atomic Execution Card */}
-              <div className="card-elevated absolute bottom-[80px] left-1 z-10 w-[315px] -rotate-1 p-6 sm:left-3 sm:w-[348px]">
+              <div className="card-elevated absolute bottom-[64px] left-4 z-10 w-[305px] -rotate-1 p-6 sm:left-8 sm:w-[328px]">
                 <div className="flex items-center gap-3">
                   <div
                     className={`flex h-9 w-9 items-center justify-center rounded-xl ${
@@ -356,7 +355,7 @@ export function LandingPage({
               {/* Bottom-right dark emerald floating action pill */}
               <Link
                 href="/app"
-                className="absolute bottom-0 right-0 z-20 flex items-center gap-3.5 rounded-2xl bg-[#0d6c50] px-5 py-3.5 text-white shadow-[0_12px_28px_-8px_rgba(13,108,80,0.55)] transition hover:bg-[#0a5b42]"
+                className="absolute bottom-2 right-3 z-20 flex items-center gap-3.5 rounded-2xl bg-[#0d6c50] px-5 py-3.5 text-white shadow-[0_12px_28px_-8px_rgba(13,108,80,0.55)] transition hover:bg-[#0a5b42] sm:right-5"
               >
                 <div>
                   <p className="text-[13px] font-semibold">
@@ -628,65 +627,6 @@ export function LandingPage({
               )}
             </div>
           </div>
-
-          {initialSnapshot.contracts && (
-            <div className="mt-8 grid gap-4 border-t border-[#e6eae7] pt-6 sm:grid-cols-3">
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-[#87918e]">
-                  Treasury Vault (smart_wallet)
-                </p>
-                <a
-                  href={cardanoscanAddrUrl(
-                    initialSnapshot.contracts.vault?.walletAddress ?? "",
-                    initialSnapshot.network,
-                  )}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[#111514] hover:text-[#0f7657]"
-                >
-                  {shortHash(
-                    initialSnapshot.contracts.vault?.walletAddress ?? "",
-                    14,
-                    8,
-                  )}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-[#87918e]">
-                  Invoice Escrow (custom Aiken)
-                </p>
-                <a
-                  href={cardanoscanAddrUrl(
-                    initialSnapshot.contracts.invoiceEscrow.address,
-                    initialSnapshot.network,
-                  )}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[#111514] hover:text-[#0f7657]"
-                >
-                  {shortHash(
-                    initialSnapshot.contracts.invoiceEscrow.address,
-                    14,
-                    8,
-                  )}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-[#87918e]">
-                  Protocol Policy (lintel_policy)
-                </p>
-                <p className="mt-1 font-mono text-xs text-[#111514]">
-                  {shortHash(
-                    initialSnapshot.contracts.vault?.lintelPolicyHash ?? "",
-                    14,
-                    8,
-                  )}
-                </p>
-              </div>
-            </div>
-          )}
         </div>
       </section>
 

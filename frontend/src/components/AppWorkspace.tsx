@@ -10,7 +10,6 @@ import {
   CheckSquare,
   Clock,
   ExternalLink,
-  FileCode2,
   FileText,
   Home,
   Layers,
@@ -42,9 +41,8 @@ import {
   shortHash,
 } from "./types";
 import { LintelMark } from "./LandingPage";
-import { ContractsTab } from "./ContractsTab";
 
-type SectionId = "treasury" | "copilot" | "invoices" | "payroll" | "contracts";
+type SectionId = "treasury" | "copilot" | "invoices" | "payroll";
 type ModalKind = "deposit" | "payout" | "invoice" | "payroll" | null;
 
 type GuardLayer = {
@@ -90,7 +88,6 @@ const NAV_ITEMS: Array<{
   { id: "copilot", label: "AI Copilot", icon: Sparkles },
   { id: "invoices", label: "Invoices", icon: FileText },
   { id: "payroll", label: "Payroll", icon: Clock },
-  { id: "contracts", label: "Contracts", icon: FileCode2 },
 ];
 
 const CURRENCIES: DisplayCurrency[] = ["ADA", "NGN", "USD", "EUR"];
@@ -1219,8 +1216,6 @@ export function AppWorkspace({
             </div>
           )}
 
-          {/* ======================== VIEW 5: CONTRACTS ======================== */}
-          {section === "contracts" && <ContractsTab snapshot={snapshot} />}
         </main>
       </div>
 

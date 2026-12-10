@@ -11,7 +11,7 @@ export default async function TreasuryAppPage({
 }) {
   const params = await searchParams;
   const snapshot = (await getLiveProtocolSnapshot()) as ProtocolSnapshot;
-  const validTabs = ["treasury", "copilot", "invoices", "payroll", "contracts"] as const;
+  const validTabs = ["treasury", "copilot", "invoices", "payroll"] as const;
   const requested = params.tab as (typeof validTabs)[number] | undefined;
   const initialTab =
     requested && validTabs.includes(requested) ? requested : "treasury";
