@@ -116,10 +116,15 @@ Full machine-readable deployment manifest: [`deployments/preprod.json`](deployme
 - **Launch Vault M-of-N `WalletConfig`:** [`0e4591d0...1224b0e`](https://preprod.cardanoscan.io/transaction/0e4591d04c3fc9e8848b953ae34eaeecc38a626354432c2215c7e11431224b0e)
 - **Mint Treasury Vault + Register All 3 `withdraw-0` Policy Scripts:** [`17198e4a...e5147fc`](https://preprod.cardanoscan.io/transaction/17198e4adcbeddb1f8633c578fa46f742776c97b7c81ecf138b00ca3fe5147fc)
 - **Deposit `120 tADA` into Treasury Vault:** [`15eeeca8...43930a9`](https://preprod.cardanoscan.io/transaction/15eeeca8b62260143d73c29559aa7e3f49b1383b4e45ce0eec26768cf43930a9)
+- **Top-Up Treasury Vault (`+450 tADA` → `554.00 tADA` live balance above `500 tADA` daily cap):** [`14ac21c4...e3a2e74`](https://preprod.cardanoscan.io/transaction/14ac21c42368e4544018f4339a3cd7da100e6de290ed6828015d992e6e3a2e74)
 - **Atomic 2-Supplier Batch Payout (`10 + 8 tADA` + `1 tADA` Protocol Fee):** [`f586fd6b...8cefb0b`](https://preprod.cardanoscan.io/transaction/f586fd6bfc7b24c267752ae49b155719b513015b66b3cbbc58dbd214c8cefb0b)
 - **Mint Open Supplier Invoice #1 NFT (`15 tADA`, NGN ref):** [`99c4e3d8...43fa271`](https://preprod.cardanoscan.io/transaction/99c4e3d84d761d095338253afaee1391fd2ed546ea2b8ee35f4a55ff4a3fa271)
 - **Mint Open Supplier Invoice #2 NFT (`12 tADA`, USD ref):** [`dad6ad94...196007a`](https://preprod.cardanoscan.io/transaction/dad6ad94c2d56982cac7f616ee9dbf28a53340b9b6ee36d8c83278b22196007a)
 - **Lock 30-Day Linear Payroll Vesting Stream (`30 tADA`):** [`49aea838...d118914`](https://preprod.cardanoscan.io/transaction/49aea838d7317863f1d5accd6f35e9f091e2c58bccb41c0d75be582edd118914)
+
+### Business & Protocol Pitch Deck
+
+- 6-slide landscape pitch deck: [`pitch/LintelFi-Pitch.pdf`](pitch/LintelFi-Pitch.pdf) (source: [`pitch/pitch.html`](pitch/pitch.html))
 
 ---
 

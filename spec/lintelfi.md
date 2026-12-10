@@ -155,3 +155,9 @@ A single-deployment multivalidator (`mint` + `spend`) parameterized by `(setting
 - **I5 (Unique non-replayable invoices):** Every Invoice NFT derives its name from a spent UTxO (`blake2b_256(serialise_data(seed_ref))`) and is burned upon settlement or cancellation, preventing mint collisions and double payment.
 - **I6 (Double-satisfaction immunity):** Batch-settling two invoices to the same supplier requires two distinct `SettledReceipt { invoice_ref }` outputs and pays the sum of both invoices' protocol fees.
 - **I7 (Pause-safe supplier exit):** Invoice cancellation remains accessible during a protocol pause when signed by the supplier or after `due_posix`.
+
+## 6. Design & Auditor Notes
+
+- **Single Economic Fee Across Composed Settlement (`lintel_policy` + `invoice_escrow`):** When a single transaction spends from a guarded `smart_wallet` (`lintel_policy`) and simultaneously settles one or more `invoice_escrow` UTxOs, both validators verify `lovelace_paid_to(outputs, params.fee_collector) >= their_required_fee`. Sharing the clean `fee_collector` output ensures the payer is charged one unified protocol fee (`max(vault_fee, aggregate_invoice_fee)`) rather than double-taxing the same underlying payment twice, while multi-invoice batches still cannot underpay `aggregate_settle_fee`.
+- **Delegated Cancellation Key (`InvoiceDatum.supplier_vkh`):** `supplier_vkh` is explicitly stored alongside `supplier: Address` so a supplier whose payout address is a cold multisig or script address can designate an operational key authorized to cancel an unpaid invoice before `due_posix` (reclaiming the min-ADA lock).
+- **Separated Fee Collector:** Deployments use a dedicated `fee_collector` address distinct from operator/payer EOAs so transaction change outputs never satisfy protocol fee checks.
