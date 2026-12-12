@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowRight,
-  ArrowUpRight,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -18,7 +17,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Terminal,
   Wallet,
 } from "lucide-react";
 import { WalletConnectCard } from "./WalletConnectCard";
@@ -37,15 +35,15 @@ import {
 } from "./types";
 
 const TICKER_ITEMS = [
-  { icon: Wallet, label: "Smart Wallet Treasury", badge: null },
-  { icon: Lock, label: "24h Rolling Spend Caps", badge: null },
-  { icon: ShieldCheck, label: "Cryptographic Allowlist", badge: null },
-  { icon: Sparkles, label: "AI Treasury Copilot", badge: "AI" },
-  { icon: ShieldAlert, label: "5-Layer Scam Guard", badge: null },
-  { icon: FileText, label: "One-Shot Invoice NFTs", badge: null },
-  { icon: Layers, label: "Atomic Batch Payouts", badge: null },
-  { icon: Clock, label: "Linear Payroll Vesting", badge: null },
-  { icon: CheckCircle2, label: "0.25% On-Chain Fee", badge: "Plutus V3" },
+  { icon: Wallet, label: "Shared Company Vault", badge: null },
+  { icon: Lock, label: "Daily Spending Limits", badge: null },
+  { icon: ShieldCheck, label: "Approved Payee List", badge: null },
+  { icon: Sparkles, label: "AI Payment Assistant", badge: "AI" },
+  { icon: ShieldAlert, label: "Invoice Scam Guard", badge: null },
+  { icon: FileText, label: "Zero Double-Paid Invoices", badge: null },
+  { icon: Layers, label: "One-Click Batch Payouts", badge: null },
+  { icon: Clock, label: "Automatic Salary Streaming", badge: null },
+  { icon: CheckCircle2, label: "Enforced on Cardano", badge: "Live" },
 ];
 
 type AttackResult = {
@@ -189,7 +187,7 @@ export function LandingPage({
               href="#security-proof"
               className="rounded-full px-4 py-1.5 text-[13px] font-medium text-[#3f4745] transition hover:bg-[#f4f6f5] hover:text-[#111514]"
             >
-              Live Plutus guard
+              Try to hack it
             </a>
             <Link
               href="/app?tab=invoices"
@@ -201,7 +199,7 @@ export function LandingPage({
               href="#preprod-proofs"
               className="rounded-full px-4 py-1.5 text-[13px] font-medium text-[#3f4745] transition hover:bg-[#f4f6f5] hover:text-[#111514]"
             >
-              Proof of execution
+              Live proof
             </a>
           </nav>
 
@@ -212,7 +210,7 @@ export function LandingPage({
               className="inline-flex items-center gap-2 rounded-full bg-[#111514] px-5 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#232927]"
             >
               <Wallet className="h-3.5 w-3.5" />
-              {wallet ? "Open treasury" : "Connect wallet"}
+              {wallet ? "Open vault" : "Connect wallet"}
             </button>
           </div>
         </div>
@@ -225,16 +223,16 @@ export function LandingPage({
           <div className="lg:col-span-5">
             <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5a6461]">
               <span className="h-px w-6 bg-[#111514]/30" />
-              Smart treasury for businesses, DAOs &amp; AI agents
+              Smart business accounts on Cardano
             </div>
 
-            <h1 className="mt-6 text-[46px] font-bold leading-[1.05] tracking-[-0.035em] text-[#111514] sm:text-[60px]">
-              Treasury rules
+            <h1 className="mt-6 text-[44px] font-bold leading-[1.06] tracking-[-0.035em] text-[#111514] sm:text-[58px]">
+              Company money,
               <br />
-              enforced by
+              protected by
               <br />
               <span className="relative inline-block">
-                Cardano ledger.
+                unbreakable rules.
                 <span
                   aria-hidden="true"
                   className="absolute left-0 -bottom-1.5 h-2.5 w-full rounded-full bg-[#0f7657]/20"
@@ -243,11 +241,10 @@ export function LandingPage({
             </h1>
 
             <p className="mt-7 max-w-md text-[16px] leading-[1.65] text-[#5a6461]">
-              Custody company and DAO funds inside a{" "}
-              <span className="font-medium text-[#111514]">smart_wallet</span>{" "}
-              vault. Batch-pay verified suppliers, burn one-shot Invoice NFTs,
-              and stream payroll — while Plutus V3 spend caps and allowlists
-              stop rogue keys on-chain.
+              Pay multiple suppliers in one click, settle invoices without ever
+              double-paying, and stream team salaries automatically — while
+              built-in spending limits keep your funds safe, even if an account
+              is compromised.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -256,14 +253,14 @@ export function LandingPage({
                 onClick={openConnectOrTreasury}
                 className="inline-flex items-center gap-2 rounded-full bg-[#0f7657] px-6 py-3.5 text-sm font-medium text-white shadow-[0_6px_20px_-6px_rgba(15,118,87,0.45)] transition hover:bg-[#0a5b42]"
               >
-                {wallet ? "Open treasury" : "Launch LintelFi"}
+                {wallet ? "Open your vault" : "Get started"}
                 <ArrowRight className="h-4 w-4" />
               </button>
               <a
                 href="#security-proof"
                 className="inline-flex items-center gap-1.5 px-3 py-3 text-sm font-medium text-[#111514] transition hover:text-[#0f7657]"
               >
-                Test live attack guard
+                See it block an attack
                 <ArrowDown className="h-4 w-4" />
               </a>
             </div>
@@ -285,36 +282,36 @@ export function LandingPage({
                 <span className="font-mono text-base font-semibold">₳</span>
               </div>
 
-              {/* Card 1 (Top-left): Live Smart Treasury Vault */}
+              {/* Card 1 (Top-left): Live Company Vault */}
               <div className="card-elevated absolute left-4 top-4 z-10 w-[285px] -rotate-2 p-6 sm:left-8 sm:w-[300px]">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#87918e]">
-                    Smart Treasury Vault
+                    Company Vault
                   </span>
                   <span className="rounded-md bg-[#e9f5f0] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0f7657]">
-                    PREPROD
+                    LIVE
                   </span>
                 </div>
                 <p className="mt-3.5 text-3xl font-bold tracking-tight text-[#111514] tabular-nums">
                   {vaultAda.toFixed(2)} ADA
                 </p>
                 <p className="mt-1.5 text-[13px] text-[#5a6461] tabular-nums">
-                  24h cap: {spentAda.toFixed(0)} / {capAda.toFixed(0)} ADA used
+                  Daily limit: {spentAda.toFixed(0)} / {capAda.toFixed(0)} ADA used
                 </p>
                 <div className="mt-4 flex items-center justify-between border-t border-[#e6eae7] pt-3 text-xs text-[#87918e]">
-                  <span>3 withdraw-0 policies</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#111514]" />
+                  <span>3 active safety rules</span>
+                  <ShieldCheck className="h-4 w-4 text-[#0f7657]" />
                 </div>
               </div>
 
-              {/* Card 2 (Right): One-Shot Invoice NFT — tucked close to center */}
+              {/* Card 2 (Right): Verified Supplier Invoice */}
               <div className="card-elevated absolute right-2 top-[96px] z-10 w-[228px] rotate-2 p-5 sm:right-4 sm:w-[240px]">
                 <div className="flex items-center justify-between">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e9f5f0] text-[#0f7657]">
                     <FileText className="h-4 w-4" />
                   </div>
                   <span className="font-mono text-[11px] text-[#87918e]">
-                    NFT #{firstInvoice ? firstInvoice.nftName.slice(0, 6) : "99c4e3"}
+                    #{firstInvoice ? firstInvoice.nftName.slice(0, 6) : "99c4e3"}
                   </span>
                 </div>
                 <p className="mt-4 text-2xl font-bold tracking-tight text-[#111514] tabular-nums">
@@ -326,12 +323,12 @@ export function LandingPage({
                   Studio Kola Supply
                 </p>
                 <div className="mt-4 flex items-center justify-between border-t border-[#e6eae7] pt-3 text-xs font-medium text-[#0f7657]">
-                  <span>Burns on settle</span>
-                  <ArrowUpRight className="h-4 w-4" />
+                  <span>Paid once, never twice</span>
+                  <CheckCircle2 className="h-4 w-4" />
                 </div>
               </div>
 
-              {/* Center Bridge Pill — nestled tightly between all 3 cards */}
+              {/* Center Bridge Pill */}
               <div className="card-elevated absolute left-14 top-[220px] z-20 flex items-center gap-3 whitespace-nowrap rounded-2xl px-4 py-2.5 sm:left-[72px]">
                 <LintelMark size={26} />
                 <div className="leading-tight">
@@ -339,12 +336,12 @@ export function LandingPage({
                     LintelFi
                   </p>
                   <p className="text-[11px] text-[#5a6461]">
-                    Plutus V3 · ContractsLibrary
+                    Secured on Cardano
                   </p>
                 </div>
               </div>
 
-              {/* Card 3 (Bottom-left): Live Cycling Atomic Execution Card */}
+              {/* Card 3 (Bottom-left): Live Cycling Execution Card */}
               <div className="card-elevated absolute bottom-[64px] left-4 z-10 w-[305px] -rotate-1 p-6 sm:left-8 sm:w-[328px]">
                 <div className="flex items-center gap-3">
                   <div
@@ -363,19 +360,19 @@ export function LandingPage({
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#87918e]">
                       {heroStage === 2
-                        ? "Plutus V3 Guardrail"
-                        : "Atomic Batch Settlement"}
+                        ? "Automatic Security Guard"
+                        : "Batch Supplier Payout"}
                     </p>
                     <p className="text-[13px] font-medium text-[#111514]">
                       {heroStage === 2
-                        ? "Unlisted wallet attempted"
-                        : "2 suppliers + 0.25% fee"}
+                        ? "Unknown wallet blocked"
+                        : "2 approved suppliers · 1 click"}
                     </p>
                   </div>
                 </div>
 
                 <p className="mt-4 text-3xl font-bold tracking-tight text-[#111514] tabular-nums">
-                  {heroStage === 2 ? "0.00 ADA moved" : "19.00 ADA"}
+                  {heroStage === 2 ? "0.00 ADA lost" : "19.00 ADA"}
                 </p>
 
                 <div className="mt-3 flex items-center gap-2 text-[13px]">
@@ -396,11 +393,11 @@ export function LandingPage({
                     }
                   >
                     {heroStage === 0 &&
-                      "Validating allowlist, cap & fee on-chain…"}
+                      "Checking daily limit & approved list…"}
                     {heroStage === 1 &&
-                      "Confirmed in 1 Cardano tx · Receipts pinned"}
+                      "Paid both suppliers in 1 transaction"}
                     {heroStage === 2 &&
-                      "Rejected by full_recipient_allow_list"}
+                      "Stopped — recipient not on approved list"}
                   </span>
                 </div>
               </div>
@@ -415,7 +412,7 @@ export function LandingPage({
                     Vaults. Invoices. Payroll.
                   </p>
                   <p className="text-xs text-white/80">
-                    One ledger-enforced Cardano workspace
+                    All your business money, one safe workspace
                   </p>
                 </div>
                 <ArrowRight className="h-4 w-4 shrink-0" />
@@ -476,7 +473,7 @@ export function LandingPage({
             How LintelFi works
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#111514] sm:text-4xl">
-            Delegate operations without ever surrendering custody.
+            Let your team and AI pay bills — without ever losing control.
           </h2>
         </div>
 
@@ -484,18 +481,18 @@ export function LandingPage({
           {[
             {
               step: "01",
-              title: "Lock treasury guardrails on-chain",
-              desc: "Deploy a ContractsLibrary smart_wallet with rolling 24h budget caps, a cryptographic supplier allowlist, and our custom lintel_policy validator.",
+              title: "Set your spending rules once",
+              desc: "Pick who your company is allowed to pay and set a daily budget cap. Cardano enforces those limits automatically on every single transfer.",
             },
             {
               step: "02",
-              title: "Propose payouts in plain English",
-              desc: "Finance staff or AI agents paste supplier invoices or type payout requests. Our 5-Layer Scam Guard catches prompt injection and address spoofing before signing.",
+              title: "Approve payouts in plain English",
+              desc: "Tell LintelFi AI who to pay in ADA, Naira, or dollars — or paste a supplier bill. Our 5-layer guard catches fake invoices and swapped wallet addresses before you sign.",
             },
             {
               step: "03",
-              title: "Settle batches & payroll atomically",
-              desc: "Pay multiple suppliers or burn multiple Invoice NFTs in one deterministic Cardano transaction, while employees stream continuous salary via linear vesting.",
+              title: "Settle invoices & stream payroll",
+              desc: "Pay multiple suppliers in one transaction with zero risk of double-paying, while employees withdraw earned salary continuously as it unlocks.",
             },
           ].map((card) => (
             <div key={card.step} className="card-surface p-7">
@@ -513,7 +510,7 @@ export function LandingPage({
         </div>
       </section>
 
-      {/* Section 3: Interactive Live Plutus V3 Attack Guard — Right on Home Page */}
+      {/* Section 3: Interactive Live Security Proof — Right on Home Page */}
       <section
         id="security-proof"
         className="border-y border-[#e6eae7] bg-white py-20"
@@ -522,37 +519,38 @@ export function LandingPage({
           <div className="grid items-start gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fef2f2] px-3 py-1 text-xs font-medium text-[#b91c1c]">
-                <Terminal className="h-3.5 w-3.5" />
-                Live Plutus V3 Verification
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Live Security Test
               </div>
               <h2 className="mt-4 text-3xl font-bold tracking-[-0.025em] text-[#111514]">
-                Even a stolen AI key cannot drain the vault.
+                Try to break our live vault right now.
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#5a6461]">
-                Click any attack below to run a real Plutus V3 script evaluation
+                Even if a hacker steals a password or tricks an AI assistant,
+                Cardano blocks the transfer automatically. Test any attack below
                 against our live{" "}
                 <strong className="font-medium text-[#111514]">
-                  {vaultAda.toFixed(0)} ADA Cardano Preprod
+                  {vaultAda.toFixed(0)} ADA vault
                 </strong>{" "}
-                treasury UTxO right now — no wallet required.
+                — no wallet needed.
               </p>
 
               <div className="mt-6 flex flex-col gap-2.5">
                 {[
                   {
                     id: "unapproved_recipient" as const,
-                    label: "Try draining 5 ADA to an unlisted wallet",
-                    tag: "full_recipient_allow_list",
+                    label: "Send 5 ADA to a stranger's wallet",
+                    tag: "Blocked by approved payee list",
                   },
                   {
                     id: "over_period_cap" as const,
-                    label: "Try spending past the 500 ADA daily cap",
-                    tag: "lovelace_spending_period_limit",
+                    label: "Spend past the 500 ADA daily limit",
+                    tag: "Blocked by 24h spending cap",
                   },
                   {
                     id: "fee_bypass" as const,
-                    label: "Try skipping the 0.25% protocol fee",
-                    tag: "lintel_policy (custom Aiken)",
+                    label: "Skip the 0.25% settlement rule",
+                    tag: "Blocked by on-chain policy",
                   },
                 ].map((btn) => (
                   <button
@@ -566,12 +564,12 @@ export function LandingPage({
                       <p className="text-sm font-medium text-[#111514]">
                         {btn.label}
                       </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-[#87918e]">
+                      <p className="mt-0.5 text-[11.5px] text-[#7c8682]">
                         {btn.tag}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-white border border-[#e6eae7] px-3 py-1 text-xs font-medium text-[#111514]">
-                      {attackBusy === btn.id ? "Running…" : "Test"}
+                    <span className="shrink-0 rounded-full border border-[#e6eae7] bg-white px-3 py-1 text-xs font-medium text-[#111514]">
+                      {attackBusy === btn.id ? "Testing…" : "Test"}
                     </span>
                   </button>
                 ))}
@@ -583,10 +581,10 @@ export function LandingPage({
                 <div className="flex items-center justify-between border-b border-[#e6eae7] pb-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#5a6461]">
-                      On-Chain Evaluator Output
+                      Live Cardano Security Check
                     </p>
                     <p className="mt-0.5 text-xs text-[#87918e]">
-                      Target Vault:{" "}
+                      Live Vault:{" "}
                       <span className="font-mono">
                         {initialSnapshot.vault
                           ? shortHash(initialSnapshot.vault.walletAddress, 16, 10)
@@ -595,7 +593,7 @@ export function LandingPage({
                     </p>
                   </div>
                   <span className="rounded-full bg-[#e9f5f0] px-2.5 py-1 text-[11px] font-medium text-[#0f7657]">
-                    {initialSnapshot.providerLabel}
+                    Cardano Preprod
                   </span>
                 </div>
 
@@ -603,11 +601,11 @@ export function LandingPage({
                   <div className="py-12 text-center">
                     <ShieldCheck className="mx-auto h-9 w-9 text-[#0f7657]" />
                     <p className="mt-3 text-sm font-medium text-[#111514]">
-                      Select any attack on the left to watch Plutus V3 reject it
+                      Pick any test on the left to watch Cardano block it live
                     </p>
                     <p className="mt-1 text-xs text-[#5a6461]">
-                      Executes live MeshJS transaction assembly &amp; Plutus V3
-                      validation against real Cardano Preprod UTxOs.
+                      Runs a real Plutus V3 transaction check against our live
+                      Cardano Preprod treasury vault.
                     </p>
                   </div>
                 ) : (
@@ -615,7 +613,7 @@ export function LandingPage({
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef2f2] px-3 py-1 text-xs font-semibold text-[#b91c1c]">
                         <ShieldAlert className="h-3.5 w-3.5" />
-                        REJECTED ON-CHAIN
+                        BLOCKED ON-CHAIN
                       </span>
                       <span className="font-mono text-xs text-[#87918e]">
                         {attackResult.elapsedMs} ms
@@ -626,7 +624,7 @@ export function LandingPage({
                     </p>
                     {attackResult.scriptHash && (
                       <p className="font-mono text-xs text-[#5a6461]">
-                        Script hash: {attackResult.scriptHash}
+                        Validator hash: {attackResult.scriptHash}
                       </p>
                     )}
                     <pre className="max-h-48 overflow-auto rounded-xl border border-[#fecaca] bg-white p-4 font-mono text-xs leading-relaxed text-[#7f1d1d] whitespace-pre-wrap break-all">
@@ -649,14 +647,14 @@ export function LandingPage({
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0f7657]">
-                Verified on Cardano Preprod
+                Live on Cardano Preprod
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#111514] sm:text-3xl">
-                Ready to inspect the full treasury workspace?
+                Ready to explore the live treasury?
               </h2>
               <p className="mt-2 text-sm text-[#5a6461]">
-                8 composed Plutus V3 validators deployed live with open Invoice
-                NFTs, a 30-day payroll stream, and an atomic batch payout proof.
+                Inspect the live vault, chat with LintelFi AI, settle open
+                supplier invoices, and watch real-time payroll streaming.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -665,7 +663,7 @@ export function LandingPage({
                 onClick={openConnectOrTreasury}
                 className="inline-flex items-center gap-2 rounded-full bg-[#111514] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#232927]"
               >
-                {wallet ? "Open Treasury" : "Connect Wallet & Launch"}
+                {wallet ? "Open Vault" : "Get Started"}
                 <ArrowRight className="h-4 w-4" />
               </button>
               {batchTx && (
@@ -675,7 +673,7 @@ export function LandingPage({
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#e6eae7] bg-white px-5 py-3 text-sm font-medium text-[#111514] transition hover:bg-[#f2f3f2]"
                 >
-                  Inspect Batch Tx
+                  View live batch payout
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
