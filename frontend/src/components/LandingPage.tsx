@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowRight,
@@ -20,6 +21,14 @@ import {
   Terminal,
   Wallet,
 } from "lucide-react";
+import { WalletConnectCard } from "./WalletConnectCard";
+import {
+  connectCip30Wallet,
+  detectCip30Wallets,
+  reconnectSavedWallet,
+  type Cip30ProviderInfo,
+  type ConnectedWallet,
+} from "@/lib/cip30";
 import {
   cardanoscanTxUrl,
   lovelaceToAda,
@@ -71,10 +80,18 @@ export function LandingPage({
 }: {
   initialSnapshot: ProtocolSnapshot;
 }) {
+  const router = useRouter();
   const [marqueePaused, setMarqueePaused] = useState(false);
   const [heroStage, setHeroStage] = useState<0 | 1 | 2>(0);
   const [attackBusy, setAttackBusy] = useState<string | null>(null);
   const [attackResult, setAttackResult] = useState<AttackResult | null>(null);
+
+  // Persistent CIP-30 wallet state + landing Connect modal
+  const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
+  const [connectModalOpen, setConnectModalOpen] = useState(false);
+  const [availableWallets, setAvailableWallets] = useState<Cip30ProviderInfo[]>([]);
+  const [connectingId, setConnectingId] = useState<string | null>(null);
+  const [connectError, setConnectError] = useState<string | null>(null);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -82,6 +99,43 @@ export function LandingPage({
     }, 3400);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    setAvailableWallets(detectCip30Wallets());
+    void reconnectSavedWallet().then((w) => {
+      if (w) setWallet(w);
+    });
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setConnectModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const openConnectOrTreasury = () => {
+    if (wallet) {
+      router.push("/app");
+      return;
+    }
+    setAvailableWallets(detectCip30Wallets());
+    setConnectError(null);
+    setConnectModalOpen(true);
+  };
+
+  const handleLandingConnect = async (id: string) => {
+    setConnectingId(id);
+    setConnectError(null);
+    try {
+      const connected = await connectCip30Wallet(id);
+      setWallet(connected);
+      setConnectModalOpen(false);
+      router.push("/app");
+    } catch (err) {
+      setConnectError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setConnectingId(null);
+    }
+  };
 
   const vaultAda = initialSnapshot.vault
     ? lovelaceToAda(initialSnapshot.vault.lovelace)
@@ -152,16 +206,14 @@ export function LandingPage({
           </nav>
 
           <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-1.5 rounded-full border border-[#e6eae7] bg-white px-3 py-1.5 text-xs font-medium text-[#5a6461] sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0f7657]" />
-              Preprod live
-            </span>
-            <Link
-              href="/app"
-              className="rounded-full bg-[#111514] px-5 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#232927]"
+            <button
+              type="button"
+              onClick={openConnectOrTreasury}
+              className="inline-flex items-center gap-2 rounded-full bg-[#111514] px-5 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#232927]"
             >
-              Open treasury
-            </Link>
+              <Wallet className="h-3.5 w-3.5" />
+              {wallet ? "Open treasury" : "Connect wallet"}
+            </button>
           </div>
         </div>
       </header>
@@ -199,13 +251,14 @@ export function LandingPage({
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link
-                href="/app"
+              <button
+                type="button"
+                onClick={openConnectOrTreasury}
                 className="inline-flex items-center gap-2 rounded-full bg-[#0f7657] px-6 py-3.5 text-sm font-medium text-white shadow-[0_6px_20px_-6px_rgba(15,118,87,0.45)] transition hover:bg-[#0a5b42]"
               >
-                Launch LintelFi
+                {wallet ? "Open treasury" : "Launch LintelFi"}
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </button>
               <a
                 href="#security-proof"
                 className="inline-flex items-center gap-1.5 px-3 py-3 text-sm font-medium text-[#111514] transition hover:text-[#0f7657]"
@@ -607,13 +660,14 @@ export function LandingPage({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/app"
+              <button
+                type="button"
+                onClick={openConnectOrTreasury}
                 className="inline-flex items-center gap-2 rounded-full bg-[#111514] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#232927]"
               >
-                Open LintelFi App
+                {wallet ? "Open Treasury" : "Connect Wallet & Launch"}
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </button>
               {batchTx && (
                 <a
                   href={cardanoscanTxUrl(batchTx, initialSnapshot.network)}
@@ -642,6 +696,25 @@ export function LandingPage({
           </span>
         </div>
       </footer>
+
+      {/* Connect Cardano Wallet Modal — connects & auto-redirects straight to /app */}
+      {connectModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111514]/40 p-4 backdrop-blur-sm"
+          onClick={() => setConnectModalOpen(false)}
+        >
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px]">
+            <WalletConnectCard
+              availableWallets={availableWallets}
+              connectingId={connectingId}
+              error={connectError}
+              onConnect={(id) => void handleLandingConnect(id)}
+              onClose={() => setConnectModalOpen(false)}
+              previewHref="/app?preview=1"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
