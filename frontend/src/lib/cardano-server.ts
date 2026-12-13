@@ -76,6 +76,10 @@ export type FxRates = {
 };
 
 let cachedFx: { rates: FxRates; expiresAt: number } | null = null;
+let cachedSnapshot: {
+  data: Awaited<ReturnType<typeof fetchFreshProtocolSnapshot>>;
+  expiresAt: number;
+} | null = null;
 
 /** Parse simple KEY=VALUE lines from an env file without mutating process.env. */
 function parseEnvFile(path: string): Record<string, string> {
@@ -93,7 +97,7 @@ function parseEnvFile(path: string): Record<string, string> {
   return out;
 }
 
-function resolveEnvVar(name: string): string {
+export function resolveEnvVar(name: string): string {
   const direct = (process.env[name] ?? "").trim();
   if (direct) return direct;
   const repoRoot = resolve(process.cwd(), "..");
@@ -126,6 +130,9 @@ export function getCardanoServerContext(): {
   const blockfrostKey =
     resolveEnvVar("BLOCKFROST_API_KEY") ||
     resolveEnvVar("NEXT_PUBLIC_BLOCKFROST_API_KEY");
+  const demeterEndpoint =
+    resolveEnvVar("DEMETER_ENDPOINT") ||
+    resolveEnvVar("NEXT_PUBLIC_DEMETER_ENDPOINT");
   const demeterKey =
     resolveEnvVar("DEMETER_API_KEY") ||
     resolveEnvVar("NEXT_PUBLIC_DEMETER_API_KEY");
@@ -145,23 +152,50 @@ export function getCardanoServerContext(): {
     };
   }
   if (demeterKey) {
-    let url: string;
-    if (/^https?:\/\//i.test(demeterKey)) {
-      const cleaned = demeterKey.replace(/\/+$/, "");
+    const normalizeBlockfrostBase = (raw: string): string => {
+      const cleaned = raw.replace(/\/+$/, "");
       try {
         const parsed = new URL(cleaned);
-        url =
-          parsed.pathname === "/" || parsed.pathname === ""
-            ? `${cleaned}/api/v0`
-            : cleaned;
+        return parsed.pathname === "/" || parsed.pathname === ""
+          ? `${cleaned}/api/v0`
+          : cleaned;
       } catch {
-        url = cleaned;
+        return cleaned;
       }
-    } else {
+    };
+
+    let url: string;
+    let headerApiKey: string | null = null;
+    if (demeterEndpoint) {
+      url = normalizeBlockfrostBase(demeterEndpoint);
+      headerApiKey = demeterKey;
+    } else if (/^https?:\/\//i.test(demeterKey)) {
+      url = normalizeBlockfrostBase(demeterKey);
+    } else if (/^dmtr_/i.test(demeterKey)) {
       url = `https://${demeterKey}.cardano-${networkName}.blockfrost-m1.demeter.run/api/v0`;
+    } else {
+      // Official Demeter 2026 Blockfrost port format (e.g. blockfrost... key on .dmtr.host)
+      url = `https://cardano-${networkName}.blockfrost-m1.dmtr.host/api/v0`;
+      headerApiKey = demeterKey;
     }
+
+    const provider = new BlockfrostProvider(url);
+    const internal = provider as unknown as {
+      _axiosInstance?: {
+        defaults?: { headers?: { common?: Record<string, string> } };
+      };
+      _network?: string;
+    };
+    internal._network = networkName;
+    if (headerApiKey && internal._axiosInstance?.defaults?.headers?.common) {
+      internal._axiosInstance.defaults.headers.common["dmtr-api-key"] =
+        headerApiKey;
+      internal._axiosInstance.defaults.headers.common["project_id"] =
+        headerApiKey;
+    }
+
     return {
-      provider: new BlockfrostProvider(url),
+      provider,
       providerLabel: `Demeter (${networkName})`,
       network: networkName,
       networkName,
@@ -268,7 +302,17 @@ export function makeRemoteCip30Wallet(params: {
   } as unknown as TxWallet;
 }
 
-export async function getLiveProtocolSnapshot() {
+export async function getLiveProtocolSnapshot(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && cachedSnapshot && cachedSnapshot.expiresAt > now) {
+    return cachedSnapshot.data;
+  }
+  const data = await fetchFreshProtocolSnapshot();
+  cachedSnapshot = { data, expiresAt: now + 15_000 };
+  return data;
+}
+
+async function fetchFreshProtocolSnapshot() {
   const ctx = getCardanoServerContext();
   const manifest = loadPreprodManifest();
   const fx = await getAdaFxRates();

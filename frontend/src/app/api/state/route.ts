@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const snapshot = await getLiveProtocolSnapshot();
+    const snapshot = await getLiveProtocolSnapshot(true);
     return NextResponse.json(snapshot);
   } catch (err) {
     return NextResponse.json(

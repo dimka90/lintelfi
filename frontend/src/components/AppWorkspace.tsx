@@ -278,7 +278,7 @@ export function AppWorkspace({
   const [previewMode, setPreviewMode] = useState(initialPreview);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{
-    kind: "success" | "error";
+    kind: "success" | "info" | "error";
     title: string;
     detail?: string;
     txHash?: string;
@@ -326,7 +326,7 @@ export function AppWorkspace({
   }, []);
 
   useEffect(() => {
-    if (!toast || toast.kind !== "success") return;
+    if (!toast || toast.kind === "error") return;
     const timer = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(timer);
   }, [toast]);
@@ -467,11 +467,23 @@ export function AppWorkspace({
         }, delay);
       });
     } catch (err) {
-      setToast({
-        kind: "error",
-        title: "Transaction rejected",
-        detail: err instanceof Error ? err.message : String(err),
-      });
+      const rawMsg = err instanceof Error ? err.message : String(err);
+      const isUserCancel =
+        /user\s*(rejected|declined|cancel)/i.test(rawMsg) ||
+        /declined\s+to\s+sign/i.test(rawMsg);
+      if (isUserCancel) {
+        setToast({
+          kind: "info",
+          title: "Transaction cancelled",
+          detail: `You cancelled signing in ${wallet.name}. No funds were moved.`,
+        });
+      } else {
+        setToast({
+          kind: "error",
+          title: "Transaction could not be completed",
+          detail: rawMsg,
+        });
+      }
     } finally {
       setBusy(false);
     }
@@ -777,10 +789,9 @@ export function AppWorkspace({
                       setAvailableWallets(detectCip30Wallets());
                       setWalletMenuOpen((v) => !v);
                     }}
-                    className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#111514] px-4 text-[12.5px] font-medium text-white transition hover:bg-[#232927]"
+                    className="inline-flex h-9 items-center justify-center rounded-xl bg-[#111514] px-4 text-[12.5px] font-medium text-white transition hover:bg-[#232927]"
                   >
-                    <Wallet className="h-3.5 w-3.5" />
-                    Connect Wallet
+                    Connect wallet
                   </button>
                 )}
 
@@ -878,19 +889,21 @@ export function AppWorkspace({
               className={`mb-6 flex items-start justify-between gap-4 rounded-2xl border p-4 ${
                 toast.kind === "success"
                   ? "border-[#c7e6d9] bg-[#e9f5f0]"
-                  : "border-[#fecaca] bg-[#fef2f2]"
+                  : toast.kind === "info"
+                    ? "border-[#e3e8e5] bg-white shadow-[0_1px_3px_rgba(17,21,20,0.04)]"
+                    : "border-[#fecaca] bg-[#fef2f2]"
               }`}
             >
               <div className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className={`mt-0.5 h-4 w-4 shrink-0 ${
-                    toast.kind === "success"
-                      ? "text-[#0f7657]"
-                      : "text-[#b91c1c]"
-                  }`}
-                />
+                {toast.kind === "success" ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0f7657]" />
+                ) : toast.kind === "info" ? (
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#6f7975]" />
+                ) : (
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#b91c1c]" />
+                )}
                 <div>
-                  <p className="text-sm font-semibold text-[#111514]">
+                  <p className="text-[13.5px] font-semibold text-[#111514]">
                     {toast.title}
                   </p>
                   {toast.detail && (
@@ -1258,7 +1271,11 @@ export function AppWorkspace({
           {section === "copilot" && (
             <div className="space-y-5">
               {/* Minimal top switcher + New chat button */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div
+                className={`flex flex-wrap items-center justify-between gap-3 ${
+                  copilotMode === "chat" ? "mx-auto w-full max-w-[680px]" : ""
+                }`}
+              >
                 <div className="inline-flex rounded-xl border border-[#e7ebe9] bg-white p-1 shadow-[0_1px_2px_rgba(17,21,20,0.03)]">
                   <button
                     type="button"
@@ -1375,52 +1392,45 @@ export function AppWorkspace({
                         const isBlocked = p?.status === "blocked";
                         const checksOpen = !!expandedChecks[msg.id];
 
-                        // Natural GPT-style conversational reply (no rigid warning box!)
+                        // Natural GPT-style conversational reply (no avatar clutter or rigid box)
                         if (isAnswer) {
                           const lines = msg.text.split("\n");
                           return (
-                            <div key={msg.id} className="flex items-start gap-3">
-                              <div className="mt-0.5 shrink-0">
-                                <LintelMark size={26} />
-                              </div>
-                              <div className="min-w-0 flex-1 space-y-3 pt-0.5">
-                                <div className="space-y-1.5 text-[13.5px] leading-relaxed text-[#2c3331]">
-                                  {lines.map((line, idx) =>
-                                    line.trim() === "" ? (
-                                      <div key={idx} className="h-1" />
-                                    ) : (
-                                      <p key={idx}>{renderFormattedLine(line)}</p>
-                                    ),
-                                  )}
-                                </div>
-
-                                {p.suggestions && p.suggestions.length > 0 && (
-                                  <div className="flex flex-wrap gap-1.5 pt-1">
-                                    {p.suggestions.map((sug) => (
-                                      <button
-                                        key={sug}
-                                        type="button"
-                                        disabled={analyzing}
-                                        onClick={() => void runCopilot(sug)}
-                                        className="rounded-full border border-[#e3e8e5] bg-white px-3 py-1 text-[11.5px] font-medium text-[#5a6461] transition hover:border-[#111514]/35 hover:text-[#111514]"
-                                      >
-                                        {sug}
-                                      </button>
-                                    ))}
-                                  </div>
+                            <div key={msg.id} className="space-y-3">
+                              <div className="space-y-1.5 text-[14px] leading-relaxed text-[#222826]">
+                                {lines.map((line, idx) =>
+                                  line.trim() === "" ? (
+                                    <div key={idx} className="h-1" />
+                                  ) : (
+                                    <p key={idx}>{renderFormattedLine(line)}</p>
+                                  ),
                                 )}
                               </div>
+
+                              {p.suggestions && p.suggestions.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5 pt-1">
+                                  {p.suggestions.map((sug) => (
+                                    <button
+                                      key={sug}
+                                      type="button"
+                                      disabled={analyzing}
+                                      onClick={() => void runCopilot(sug)}
+                                      className="rounded-full border border-[#e3e8e5] bg-white px-3 py-1 text-[11.5px] font-medium text-[#5a6461] transition hover:border-[#111514]/35 hover:text-[#111514]"
+                                    >
+                                      {sug}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           );
                         }
 
                         return (
-                          <div key={msg.id} className="flex items-start gap-3">
-                            <div className="mt-0.5 shrink-0">
-                              <LintelMark size={26} />
-                            </div>
-
-                            <div className="min-w-0 flex-1 overflow-hidden rounded-2xl border border-[#e7ebe9] bg-white shadow-[0_1px_3px_rgba(17,21,20,0.03)]">
+                          <div
+                            key={msg.id}
+                            className="overflow-hidden rounded-2xl border border-[#e7ebe9] bg-white shadow-[0_1px_3px_rgba(17,21,20,0.03)]"
+                          >
                               <div className="px-5 py-4">
                                 <div className="flex items-start justify-between gap-3">
                                   <div className="flex items-start gap-2.5">
@@ -1605,18 +1615,15 @@ export function AppWorkspace({
                                   </div>
                                 </div>
                               )}
-                            </div>
                           </div>
                         );
                       })}
 
                       {analyzing && (
-                        <div className="flex items-start gap-3">
-                          <LintelMark size={26} />
-                          <div className="inline-flex items-center gap-2 rounded-2xl border border-[#e7ebe9] bg-white px-4 py-3 text-[12.5px] text-[#6f7975]">
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0f7657]" />
-                            Screening against 5 guardrail layers…
-                          </div>
+                        <div className="flex items-center gap-1.5 py-2">
+                          <span className="h-2 w-2 animate-pulse rounded-full bg-[#111514]/40" />
+                          <span className="h-2 w-2 animate-pulse rounded-full bg-[#111514]/25 [animation-delay:150ms]" />
+                          <span className="h-2 w-2 animate-pulse rounded-full bg-[#111514]/15 [animation-delay:300ms]" />
                         </div>
                       )}
                       <div ref={chatEndRef} />
@@ -1836,7 +1843,7 @@ export function AppWorkspace({
                         onClick={() => setModal("invoice")}
                         className="inline-flex h-9 items-center justify-center rounded-xl border border-[#dfe4e1] bg-white px-3.5 text-[12.5px] font-medium text-[#111514] transition hover:border-[#111514]/30 hover:bg-[#fafaf8]"
                       >
-                        Mint invoice
+                        Create invoice
                       </button>
                       {snapshot.invoices.length > 0 && (
                         <button

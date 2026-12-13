@@ -183,12 +183,6 @@ export function LandingPage({
             >
               How it works
             </a>
-            <a
-              href="#security-proof"
-              className="rounded-full px-4 py-1.5 text-[13px] font-medium text-[#3f4745] transition hover:bg-[#f4f6f5] hover:text-[#111514]"
-            >
-              Try to hack it
-            </a>
             <Link
               href="/app?tab=invoices"
               className="rounded-full px-4 py-1.5 text-[13px] font-medium text-[#3f4745] transition hover:bg-[#f4f6f5] hover:text-[#111514]"
@@ -207,9 +201,8 @@ export function LandingPage({
             <button
               type="button"
               onClick={openConnectOrTreasury}
-              className="inline-flex items-center gap-2 rounded-full bg-[#111514] px-5 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#232927]"
+              className="inline-flex items-center justify-center rounded-full bg-[#111514] px-5 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#232927]"
             >
-              <Wallet className="h-3.5 w-3.5" />
               {wallet ? "Open vault" : "Connect wallet"}
             </button>
           </div>
@@ -221,8 +214,7 @@ export function LandingPage({
         <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-6 py-10 sm:px-10 lg:grid-cols-12 lg:py-12">
           {/* Left Editorial Column */}
           <div className="lg:col-span-5">
-            <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5a6461]">
-              <span className="h-px w-6 bg-[#111514]/30" />
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5a6461]">
               Smart business accounts on Cardano
             </div>
 
@@ -231,8 +223,9 @@ export function LandingPage({
               <br />
               protected by
               <br />
+              unbreakable{" "}
               <span className="relative inline-block">
-                unbreakable rules.
+                rules.
                 <span
                   aria-hidden="true"
                   className="absolute left-0 -bottom-1.5 h-2.5 w-full rounded-full bg-[#0f7657]/20"
@@ -242,9 +235,9 @@ export function LandingPage({
 
             <p className="mt-7 max-w-md text-[16px] leading-[1.65] text-[#5a6461]">
               Pay multiple suppliers in one click, settle invoices without ever
-              double-paying, and stream team salaries automatically — while
-              built-in spending limits keep your funds safe, even if an account
-              is compromised.
+              double-paying, and stream team salaries automatically. Built-in
+              spending limits keep your funds safe, even if an account is
+              compromised.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -467,13 +460,16 @@ export function LandingPage({
       </section>
 
       {/* Section 2: Clean 3-Step Story — Generous Whitespace */}
-      <section id="how-it-works" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+      <section
+        id="how-it-works"
+        className="scroll-mt-20 mx-auto max-w-6xl px-5 py-20 sm:px-8"
+      >
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0f7657]">
             How LintelFi works
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#111514] sm:text-4xl">
-            Let your team and AI pay bills — without ever losing control.
+            Let your team and AI pay bills without losing control.
           </h2>
         </div>
 
@@ -487,7 +483,7 @@ export function LandingPage({
             {
               step: "02",
               title: "Approve payouts in plain English",
-              desc: "Tell LintelFi AI who to pay in ADA, Naira, or dollars — or paste a supplier bill. Our 5-layer guard catches fake invoices and swapped wallet addresses before you sign.",
+              desc: "Tell LintelFi AI who to pay in ADA, Naira, or dollars, or paste a supplier bill. Our 5-layer guard catches fake invoices and swapped addresses before you sign.",
             },
             {
               step: "03",
@@ -510,129 +506,135 @@ export function LandingPage({
         </div>
       </section>
 
-      {/* Section 3: Interactive Live Security Proof — Right on Home Page */}
+      {/* Section 3: Interactive Live Security Proof — Unified Architectural Split Card */}
       <section
         id="security-proof"
-        className="border-y border-[#e6eae7] bg-white py-20"
+        className="scroll-mt-20 border-y border-[#e6eae7] bg-white py-20"
       >
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="grid items-start gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fef2f2] px-3 py-1 text-xs font-medium text-[#b91c1c]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Live Security Test
-              </div>
-              <h2 className="mt-4 text-3xl font-bold tracking-[-0.025em] text-[#111514]">
-                Try to break our live vault right now.
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#5a6461]">
-                Even if a hacker steals a password or tricks an AI assistant,
-                Cardano blocks the transfer automatically. Test any attack below
-                against our live{" "}
-                <strong className="font-medium text-[#111514]">
-                  {vaultAda.toFixed(0)} ADA vault
-                </strong>{" "}
-                — no wallet needed.
-              </p>
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0f7657]">
+              Live security demo
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#111514] sm:text-4xl">
+              Try to break our live vault right now.
+            </h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-[#5a6461]">
+              Even if a password is stolen or an AI assistant is tricked,
+              Cardano stops bad transfers automatically. Pick any test below
+              against our live{" "}
+              <strong className="font-medium text-[#111514]">
+                {vaultAda.toFixed(0)} ADA vault
+              </strong>{" "}
+              with no wallet needed.
+            </p>
+          </div>
 
-              <div className="mt-6 flex flex-col gap-2.5">
-                {[
-                  {
-                    id: "unapproved_recipient" as const,
-                    label: "Send 5 ADA to a stranger's wallet",
-                    tag: "Blocked by approved payee list",
-                  },
-                  {
-                    id: "over_period_cap" as const,
-                    label: "Spend past the 500 ADA daily limit",
-                    tag: "Blocked by 24h spending cap",
-                  },
-                  {
-                    id: "fee_bypass" as const,
-                    label: "Skip the 0.25% settlement rule",
-                    tag: "Blocked by on-chain policy",
-                  },
-                ].map((btn) => (
+          <div className="mt-10 grid overflow-hidden rounded-3xl border border-[#e7ebe9] bg-white shadow-[0_8px_32px_-12px_rgba(17,21,20,0.06)] lg:grid-cols-12">
+            {/* Left: 3 crisp test rows */}
+            <div className="flex flex-col divide-y divide-[#f0f2f1] lg:col-span-5 lg:border-r lg:border-[#f0f2f1]">
+              {[
+                {
+                  id: "unapproved_recipient" as const,
+                  label: "Send 5 ADA to a stranger's wallet",
+                  tag: "Approved payee list",
+                },
+                {
+                  id: "over_period_cap" as const,
+                  label: "Spend past the 500 ADA daily limit",
+                  tag: "24h spending cap",
+                },
+                {
+                  id: "fee_bypass" as const,
+                  label: "Skip the 0.25% settlement rule",
+                  tag: "On-chain policy",
+                },
+              ].map((btn) => {
+                const isSelected = attackResult?.attackType === btn.id;
+                const isRunning = attackBusy === btn.id;
+                return (
                   <button
                     key={btn.id}
                     type="button"
                     disabled={attackBusy !== null}
                     onClick={() => void runLiveAttack(btn.id)}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-[#e6eae7] bg-[#fafaf8] px-4 py-3.5 text-left transition hover:border-[#111514] hover:bg-white disabled:opacity-50"
+                    className={`flex flex-1 items-center justify-between gap-4 px-6 py-6 text-left transition disabled:opacity-50 ${
+                      isSelected ? "bg-[#f8fbf9]" : "hover:bg-[#fafaf9]"
+                    }`}
                   >
-                    <div>
-                      <p className="text-sm font-medium text-[#111514]">
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-semibold text-[#111514]">
                         {btn.label}
                       </p>
-                      <p className="mt-0.5 text-[11.5px] text-[#7c8682]">
+                      <p className="mt-1 text-[12.5px] text-[#7c8682]">
                         {btn.tag}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full border border-[#e6eae7] bg-white px-3 py-1 text-xs font-medium text-[#111514]">
-                      {attackBusy === btn.id ? "Testing…" : "Test"}
+                    <span
+                      className={`inline-flex h-8 min-w-[66px] shrink-0 items-center justify-center rounded-xl border px-3 text-[12px] font-medium transition ${
+                        isSelected
+                          ? "border-[#cce7db] bg-[#eef8f3] text-[#0f7657]"
+                          : "border-[#dfe4e1] bg-white text-[#111514]"
+                      }`}
+                    >
+                      {isRunning ? "Testing…" : isSelected ? "Blocked" : "Test"}
                     </span>
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
 
-            <div className="lg:col-span-7">
-              <div className="card-surface p-6 sm:p-8 bg-[#fafaf8]">
-                <div className="flex items-center justify-between border-b border-[#e6eae7] pb-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#5a6461]">
-                      Live Cardano Security Check
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#87918e]">
-                      Live Vault:{" "}
-                      <span className="font-mono">
-                        {initialSnapshot.vault
-                          ? shortHash(initialSnapshot.vault.walletAddress, 16, 10)
-                          : "preprod"}
-                      </span>
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-[#e9f5f0] px-2.5 py-1 text-[11px] font-medium text-[#0f7657]">
-                    Cardano Preprod
-                  </span>
-                </div>
+            {/* Right: Matching-height Live Proof Panel */}
+            <div className="flex flex-col bg-[#fafaf9] p-6 sm:p-8 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ecefed] pb-4 text-[12px]">
+                <span className="font-mono text-[#6f7975]">
+                  Vault{" "}
+                  {initialSnapshot.vault
+                    ? shortHash(initialSnapshot.vault.walletAddress, 14, 8)
+                    : "preprod"}
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#0f7657]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0f7657]" />
+                  Cardano Preprod
+                </span>
+              </div>
 
-                {!attackResult ? (
-                  <div className="py-12 text-center">
-                    <ShieldCheck className="mx-auto h-9 w-9 text-[#0f7657]" />
-                    <p className="mt-3 text-sm font-medium text-[#111514]">
-                      Pick any test on the left to watch Cardano block it live
-                    </p>
-                    <p className="mt-1 text-xs text-[#5a6461]">
-                      Runs a real Plutus V3 transaction check against our live
-                      Cardano Preprod treasury vault.
-                    </p>
+              {!attackResult ? (
+                <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#e3ece7] bg-white text-[#0f7657] shadow-[0_2px_10px_rgba(15,118,87,0.06)]">
+                    <ShieldCheck className="h-5 w-5" />
                   </div>
-                ) : (
-                  <div className="mt-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef2f2] px-3 py-1 text-xs font-semibold text-[#b91c1c]">
-                        <ShieldAlert className="h-3.5 w-3.5" />
-                        BLOCKED ON-CHAIN
+                  <p className="mt-4 text-[14.5px] font-semibold text-[#111514]">
+                    Pick any test on the left to watch Cardano block it live
+                  </p>
+                  <p className="mt-1 max-w-sm text-[12.5px] leading-relaxed text-[#7c8682]">
+                    Runs a real Plutus V3 transaction check against our live{" "}
+                    {vaultAda.toFixed(0)} ADA vault on Cardano Preprod.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-5 flex flex-1 flex-col justify-between space-y-4">
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#b91c1c]">
+                        <ShieldAlert className="h-4 w-4" />
+                        Blocked on-chain · {attackResult.validatorName}
                       </span>
-                      <span className="font-mono text-xs text-[#87918e]">
+                      <span className="font-mono text-[11.5px] text-[#7c8682]">
                         {attackResult.elapsedMs} ms
                       </span>
                     </div>
-                    <p className="text-sm font-semibold text-[#111514]">
-                      {attackResult.validatorName}
-                    </p>
                     {attackResult.scriptHash && (
-                      <p className="font-mono text-xs text-[#5a6461]">
-                        Validator hash: {attackResult.scriptHash}
+                      <p className="font-mono text-[11.5px] text-[#7c8682]">
+                        Validator {shortHash(attackResult.scriptHash, 14, 10)}
                       </p>
                     )}
-                    <pre className="max-h-48 overflow-auto rounded-xl border border-[#fecaca] bg-white p-4 font-mono text-xs leading-relaxed text-[#7f1d1d] whitespace-pre-wrap break-all">
-                      {attackResult.rawError}
-                    </pre>
                   </div>
-                )}
-              </div>
+                  <pre className="max-h-44 overflow-auto rounded-2xl border border-[#e7ebe9] bg-white p-4 font-mono text-[11.5px] leading-relaxed text-[#5a6461] whitespace-pre-wrap break-all">
+                    {attackResult.rawError}
+                  </pre>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -641,7 +643,7 @@ export function LandingPage({
       {/* Section 4: Live Preprod Proof Strip + Final CTA */}
       <section
         id="preprod-proofs"
-        className="mx-auto max-w-6xl px-5 py-20 sm:px-8"
+        className="scroll-mt-20 mx-auto max-w-6xl px-5 py-20 sm:px-8"
       >
         <div className="card-surface p-8 sm:p-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">

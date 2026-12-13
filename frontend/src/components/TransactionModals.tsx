@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   ArrowDownLeft,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -180,13 +181,17 @@ export function ActionModal({
   const [payoutSupplierIdx, setPayoutSupplierIdx] = useState(0);
   const [payoutAda, setPayoutAda] = useState("10");
   const [newInvSupplierIdx, setNewInvSupplierIdx] = useState(0);
+  const [useCustomSupplier, setUseCustomSupplier] = useState(false);
+  const [customSupplierAddress, setCustomSupplierAddress] = useState("");
   const [newInvAda, setNewInvAda] = useState("12");
   const [newInvCurrency, setNewInvCurrency] = useState("NGN");
-  const [payrollRecipient, setPayrollRecipient] = useState(
-    snapshot.contacts.find((c) => c.category === "Payroll Stream")?.address ??
-      snapshot.contacts[0]?.address ??
-      "",
-  );
+  const teamMembers = [
+    ...snapshot.contacts.filter((c) => c.category === "Payroll Stream"),
+    ...snapshot.contacts.filter((c) => c.category !== "Payroll Stream"),
+  ];
+  const [payrollMemberIdx, setPayrollMemberIdx] = useState(0);
+  const [useCustomPayrollAddr, setUseCustomPayrollAddr] = useState(false);
+  const [payrollRecipient, setPayrollRecipient] = useState("");
   const [payrollAda, setPayrollAda] = useState("20");
   const [payrollDays, setPayrollDays] = useState("30");
 
@@ -204,11 +209,20 @@ export function ActionModal({
         )
       : 0;
   const invNum = Number(newInvAda);
-  const invValid = Number.isFinite(invNum) && invNum >= 2;
+  const customSupplierValid = /^addr(_test)?1[0-9a-z]{20,}/i.test(
+    customSupplierAddress.trim(),
+  );
+  const invValid =
+    Number.isFinite(invNum) &&
+    invNum >= 2 &&
+    (!useCustomSupplier || customSupplierValid);
   const payrollNum = Number(payrollAda);
   const payrollDaysNum = Number(payrollDays);
+  const customPayrollValid = /^addr(_test)?1[0-9a-z]{20,}/i.test(
+    payrollRecipient.trim(),
+  );
   const payrollValid =
-    payrollRecipient.trim().length > 10 &&
+    (!useCustomPayrollAddr || customPayrollValid) &&
     Number.isFinite(payrollNum) &&
     payrollNum >= 5 &&
     Number.isFinite(payrollDaysNum) &&
@@ -229,31 +243,31 @@ export function ActionModal({
             icon: ArrowUpRight,
             iconBg: "bg-[#111514] text-white",
             title: "Send Guarded Payout",
-            subtitle: "Enforced by allowlist, 24h cap & lintel_policy",
+            subtitle: "Enforced by allowlist, 24h cap & on-chain policy",
           }
         : modal === "invoice"
           ? {
               icon: FileText,
               iconBg: "bg-[#e9f5f0] text-[#0f7657]",
-              title: "Mint Invoice NFT",
-              subtitle: "One-shot verifiable supplier invoice on Plutus V3",
+              title: "Create invoice",
+              subtitle: "Create a verifiable supplier bill on Cardano",
             }
           : {
               icon: Clock,
               iconBg: "bg-[#e9f5f0] text-[#0f7657]",
               title: "Create Payroll Stream",
-              subtitle: "Linear vesting schedule via contracts-library",
+              subtitle: "Continuous linear salary stream on Cardano",
             };
 
   const Icon = meta.icon;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111514]/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#111514]/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[460px] overflow-hidden rounded-[26px] border border-[#e4e8e5] bg-white shadow-[0_24px_64px_-20px_rgba(17,21,20,0.24)]"
+        className="my-auto max-h-[92vh] w-full max-w-[460px] overflow-y-auto rounded-[26px] border border-[#e4e8e5] bg-white shadow-[0_24px_64px_-20px_rgba(17,21,20,0.24)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -476,7 +490,13 @@ export function ActionModal({
               onSubmit={(e) => {
                 e.preventDefault();
                 const sup = suppliers[newInvSupplierIdx] ?? suppliers[0];
-                if (!sup || !invValid) return;
+                const supplierAddress = useCustomSupplier
+                  ? customSupplierAddress.trim()
+                  : sup?.address;
+                const supplierLabel = useCustomSupplier
+                  ? shortHash(customSupplierAddress.trim(), 12, 8)
+                  : sup?.name ?? "Supplier";
+                if (!supplierAddress || !invValid) return;
                 const fiatMinor =
                   newInvCurrency === "NGN"
                     ? BigInt(Math.round(invNum * snapshot.fx.ngn * 100))
@@ -486,7 +506,7 @@ export function ActionModal({
                 onSubmitAction(
                   {
                     type: "invoice_create",
-                    supplier: sup.address,
+                    supplier: supplierAddress,
                     amountLovelace: BigInt(Math.round(invNum * 1_000_000)).toString(),
                     currencyCode: newInvCurrency,
                     fiatAmountMinor: fiatMinor.toString(),
@@ -494,37 +514,74 @@ export function ActionModal({
                     dueDays: 7,
                   },
                   {
-                    title: "Invoice NFT Minted",
-                    actionLabel: "Mint Invoice NFT",
+                    title: "Invoice Created",
+                    actionLabel: "On-chain Invoice",
                     amountAda: invNum,
-                    destination: sup.name,
+                    destination: supplierLabel,
                   },
                 );
               }}
             >
               <div>
-                <label className="text-xs font-medium text-[#5a6461]">Supplier</label>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {suppliers.map((s, idx) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setNewInvSupplierIdx(idx)}
-                      className={`rounded-2xl border px-3 py-2.5 text-left transition ${
-                        newInvSupplierIdx === idx
-                          ? "border-[#111514] bg-[#fafaf8]"
-                          : "border-[#e6eae7] bg-white hover:border-[#cfd6d2]"
-                      }`}
-                    >
-                      <p className="truncate text-xs font-semibold text-[#111514]">
-                        {s.name}
-                      </p>
-                      <p className="mt-0.5 truncate text-[11px] text-[#7c8682]">
-                        {s.category}
-                      </p>
-                    </button>
-                  ))}
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-medium text-[#5a6461]">
+                    Supplier
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setUseCustomSupplier((v) => !v)}
+                    className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0f7657] hover:underline"
+                  >
+                    {useCustomSupplier ? (
+                      <>
+                        <ArrowLeft className="h-3 w-3" />
+                        Back to suppliers
+                      </>
+                    ) : (
+                      "+ Custom address"
+                    )}
+                  </button>
                 </div>
+
+                {!useCustomSupplier ? (
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {suppliers.map((s, idx) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setNewInvSupplierIdx(idx)}
+                        className={`rounded-2xl border px-3 py-2.5 text-left transition ${
+                          newInvSupplierIdx === idx
+                            ? "border-[#111514] bg-[#fafaf8]"
+                            : "border-[#e6eae7] bg-white hover:border-[#cfd6d2]"
+                        }`}
+                      >
+                        <p className="truncate text-xs font-semibold text-[#111514]">
+                          {s.name}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-[#7c8682]">
+                          {s.category}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-2">
+                    <input
+                      type="text"
+                      value={customSupplierAddress}
+                      onChange={(e) => setCustomSupplierAddress(e.target.value)}
+                      placeholder="Paste any Cardano Preprod address (addr_test1…)"
+                      className="w-full rounded-2xl border border-[#dfe4e1] bg-[#fafaf8] px-3.5 py-3 font-mono text-xs text-[#111514] transition focus:border-[#111514] focus:bg-white focus:outline-none"
+                    />
+                    {customSupplierAddress.trim().length > 0 &&
+                      !customSupplierValid && (
+                        <p className="mt-1 text-[11px] text-[#b91c1c]">
+                          Enter a valid Cardano address starting with addr_test1…
+                        </p>
+                      )}
+                  </div>
+                )}
               </div>
 
               <AmountField
@@ -538,7 +595,7 @@ export function ActionModal({
 
               <div>
                 <label className="text-xs font-medium text-[#5a6461]">
-                  Reference currency tag (stored in inline datum)
+                  Reference currency
                 </label>
                 <div className="mt-2 grid grid-cols-4 gap-1.5">
                   {(["NGN", "USD", "EUR", "ADA"] as const).map((code) => (
@@ -566,12 +623,11 @@ export function ActionModal({
                 {busy ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Minting Invoice NFT…
+                    Creating invoice…
                   </>
                 ) : (
                   <>
-                    Mint {invValid ? `${invNum.toFixed(2)} ADA ` : ""}Invoice NFT
-                    <ArrowRight className="h-4 w-4" />
+                    Create {invValid ? `${invNum.toFixed(2)} ADA ` : ""}invoice
                   </>
                 )}
               </button>
@@ -584,10 +640,18 @@ export function ActionModal({
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!payrollValid) return;
+                const chosenMember = teamMembers[payrollMemberIdx] ?? teamMembers[0];
+                const targetAddress = useCustomPayrollAddr
+                  ? payrollRecipient.trim()
+                  : chosenMember?.address;
+                const targetLabel = useCustomPayrollAddr
+                  ? shortHash(payrollRecipient.trim(), 12, 8)
+                  : chosenMember?.name ?? "Team Member";
+                if (!targetAddress) return;
                 onSubmitAction(
                   {
                     type: "payroll_create",
-                    beneficiaryAddress: payrollRecipient.trim(),
+                    beneficiaryAddress: targetAddress,
                     totalLovelace: BigInt(
                       Math.round(payrollNum * 1_000_000),
                     ).toString(),
@@ -597,22 +661,71 @@ export function ActionModal({
                     title: "Payroll Stream Created",
                     actionLabel: "Linear Vesting Lock",
                     amountAda: payrollNum,
-                    destination: shortHash(payrollRecipient.trim(), 12, 8),
+                    destination: targetLabel,
                   },
                 );
               }}
             >
               <div>
-                <label className="text-xs font-medium text-[#5a6461]">
-                  Employee / contractor Cardano address
-                </label>
-                <input
-                  type="text"
-                  value={payrollRecipient}
-                  onChange={(e) => setPayrollRecipient(e.target.value)}
-                  placeholder="addr_test1..."
-                  className="mt-1.5 w-full rounded-2xl border border-[#dfe4e1] bg-[#fafaf8] px-3.5 py-3 font-mono text-xs text-[#111514] focus:border-[#111514] focus:bg-white focus:outline-none"
-                />
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-medium text-[#5a6461]">
+                    Recipient
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setUseCustomPayrollAddr((v) => !v)}
+                    className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0f7657] hover:underline"
+                  >
+                    {useCustomPayrollAddr ? (
+                      <>
+                        <ArrowLeft className="h-3 w-3" />
+                        Back to team
+                      </>
+                    ) : (
+                      "+ Custom address"
+                    )}
+                  </button>
+                </div>
+
+                {!useCustomPayrollAddr ? (
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {teamMembers.slice(0, 2).map((m, idx) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setPayrollMemberIdx(idx)}
+                        className={`rounded-2xl border px-3 py-2.5 text-left transition ${
+                          payrollMemberIdx === idx
+                            ? "border-[#111514] bg-[#fafaf8]"
+                            : "border-[#e6eae7] bg-white hover:border-[#cfd6d2]"
+                        }`}
+                      >
+                        <p className="truncate text-xs font-semibold text-[#111514]">
+                          {m.name}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-[#7c8682]">
+                          {m.category}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-2">
+                    <input
+                      type="text"
+                      value={payrollRecipient}
+                      onChange={(e) => setPayrollRecipient(e.target.value)}
+                      placeholder="Paste employee Cardano address (addr_test1…)"
+                      className="w-full rounded-2xl border border-[#dfe4e1] bg-[#fafaf8] px-3.5 py-3 font-mono text-xs text-[#111514] transition focus:border-[#111514] focus:bg-white focus:outline-none"
+                    />
+                    {payrollRecipient.trim().length > 0 &&
+                      !customPayrollValid && (
+                        <p className="mt-1 text-[11px] text-[#b91c1c]">
+                          Enter a valid Cardano address starting with addr_test1…
+                        </p>
+                      )}
+                  </div>
+                )}
               </div>
 
               <AmountField

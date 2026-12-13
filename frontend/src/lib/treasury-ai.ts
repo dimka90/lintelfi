@@ -1,5 +1,6 @@
 import { evaluateCopilotInstruction } from "lintelfi-off-chain";
 import type { ProtocolSnapshot } from "@/components/types";
+import { resolveEnvVar } from "./cardano-server";
 
 export type ChatTurn = {
   role: "user" | "assistant";
@@ -179,12 +180,12 @@ async function queryOptionalLlm(
   snap: ProtocolSnapshot,
 ): Promise<string | null> {
   const systemPrompt = [
-    "You are LintelFi AI, a sharp, concise institutional Cardano treasury assistant.",
+    "You are LintelFi AI, a sharp, friendly Cardano business treasury assistant.",
     "You have real-time read access to the live Cardano Preprod treasury state below.",
-    "Be direct, helpful, warm, and crisp — answer in short clean paragraphs or bullet points.",
+    "Speak naturally, warmly, and concisely in plain English. Avoid robotic boilerplate and avoid em-dashes.",
     "Never invent balances, addresses, or transactions not present in the live context.",
-    "If the user wants to execute a payout, tell them the exact plain-English command (e.g. 'Pay 10 ADA to Studio Kola Supply') or confirm what you can screen via the 5-Layer Scam Guard.",
-    "Never claim you can override on-chain Plutus V3 limits, allowlists, or fees.",
+    "Never claim you can bypass on-chain Plutus V3 limits, allowlists, or fees.",
+    "ONLY if the user is explicitly asking you to send/pay money right now (e.g. 'send twenty ada to cloudgrid' or 'pay Studio Kola half their invoice'), end your short response on a new line with: [PROPOSE_PAYOUT: Pay <amount> ADA to <exact contact name or address>] (separate multiple legs with ' and '). Do NOT include that tag for questions or discussions.",
     "",
     "LIVE CARDANO PREPROD TREASURY STATE:",
     buildLiveContextSummary(snap),
@@ -192,11 +193,61 @@ async function queryOptionalLlm(
 
   const recentHistory = history.slice(-8);
 
-  // 1. Google Gemini API (if GEMINI_API_KEY configured)
-  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  // 1. OpenServ Inference API (OPENSERV_API_KEY or SERV_API_KEY — official OpenAI-compatible endpoint)
+  const openServKey =
+    resolveEnvVar("OPENSERV_API_KEY") || resolveEnvVar("SERV_API_KEY");
+  if (openServKey) {
+    const openServBase = (
+      resolveEnvVar("OPENSERV_BASE_URL") ||
+      "https://inference-api.openserv.ai/v1"
+    ).replace(/\/+$/, "");
+    const configuredModel =
+      resolveEnvVar("OPENSERV_MODEL") || resolveEnvVar("LLM_MODEL");
+    const candidateModels = configuredModel
+      ? [configuredModel]
+      : ["gpt-5.4-mini", "gpt-4o-mini"];
+
+    for (const model of candidateModels) {
+      try {
+        const res = await fetch(`${openServBase}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${openServKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.4,
+            max_tokens: 450,
+            messages: [
+              { role: "system", content: systemPrompt },
+              ...recentHistory.map((m) => ({
+                role: m.role,
+                content: m.text,
+              })),
+              { role: "user", content: text },
+            ],
+          }),
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            choices?: Array<{ message?: { content?: string } }>;
+          };
+          const out = json.choices?.[0]?.message?.content?.trim();
+          if (out) return out;
+        }
+      } catch {
+        // Try next candidate model or fallback cleanly
+      }
+    }
+  }
+
+  // 2. Google Gemini API (if GEMINI_API_KEY configured)
+  const geminiKey = resolveEnvVar("GEMINI_API_KEY");
   if (geminiKey) {
     try {
-      const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.0-flash";
+      const model = resolveEnvVar("GEMINI_MODEL") || "gemini-2.0-flash";
       const contents = [
         ...recentHistory.map((m) => ({
           role: m.role === "assistant" ? "model" : "user",
@@ -229,24 +280,45 @@ async function queryOptionalLlm(
     }
   }
 
-  // 2. OpenAI / Groq / OpenAI-compatible API (if configured)
+  // 2. OpenRouter / OpenAI / Groq / OpenAI-compatible API (if configured)
+  const openRouterKey = resolveEnvVar("OPENROUTER_API_KEY");
   const openAiKey =
-    process.env.OPENAI_API_KEY?.trim() || process.env.GROQ_API_KEY?.trim();
+    openRouterKey ||
+    resolveEnvVar("OPENAI_API_KEY") ||
+    resolveEnvVar("GROQ_API_KEY");
   if (openAiKey) {
     try {
-      const isGroq = !process.env.OPENAI_API_KEY && !!process.env.GROQ_API_KEY;
+      const isOpenRouter = !!openRouterKey;
+      const isGroq =
+        !openRouterKey &&
+        !resolveEnvVar("OPENAI_API_KEY") &&
+        !!resolveEnvVar("GROQ_API_KEY");
       const baseUrl =
-        process.env.LLM_BASE_URL?.trim() ||
-        (isGroq ? "https://api.groq.com/openai/v1" : "https://api.openai.com/v1");
+        resolveEnvVar("LLM_BASE_URL") ||
+        (isOpenRouter
+          ? "https://openrouter.ai/api/v1"
+          : isGroq
+            ? "https://api.groq.com/openai/v1"
+            : "https://api.openai.com/v1");
       const model =
-        process.env.LLM_MODEL?.trim() ||
-        (isGroq ? "llama-3.3-70b-versatile" : "gpt-4o-mini");
+        resolveEnvVar("LLM_MODEL") ||
+        (isOpenRouter
+          ? "google/gemini-2.0-flash-001"
+          : isGroq
+            ? "llama-3.3-70b-versatile"
+            : "gpt-4o-mini");
 
       const res = await fetch(`${baseUrl}/chat/completions`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${openAiKey}`,
+          ...(isOpenRouter
+            ? {
+                "HTTP-Referer": "https://lintelfi.app",
+                "X-Title": "LintelFi Treasury AI",
+              }
+            : {}),
         },
         body: JSON.stringify({
           model,
@@ -319,13 +391,13 @@ function buildBuiltInTreasuryAnswer(
   ) {
     return {
       reply: [
-        `I'm **LintelFi AI**, your policy-guarded Cardano treasury assistant for **${vault.name}** (${vaultAdaNum.toFixed(2)} ADA live on Preprod).`,
+        `I'm **LintelFi AI**, connected to **${vault.name}** (**${vaultAdaNum.toFixed(2)} ADA** live).`,
         "",
-        "Here's what I can do for you right now:",
-        "• **Draft & screen payouts** — Pay one or multiple suppliers in ADA, NGN, USD, or EUR (e.g. *\"Pay 10 ADA to Studio Kola and 8 ADA to CloudGrid\"* or *\"Split 20 ADA between Studio Kola and CloudGrid\"*).",
-        "• **Stop invoice scams** — Paste any supplier invoice or payment request and I'll run a 5-layer check for prompt injection, spoofed addresses, and cap breaches.",
-        "• **Live treasury insights** — Ask about your vault balance, 24h spend cap, allowlisted suppliers, open Invoice NFTs, or claimable payroll.",
-        "• **Atomic invoice settlement** — Ask me to *\"settle all open invoices\"* to pay suppliers and burn their Invoice NFTs in one transaction.",
+        "Here's how I can help:",
+        "• **Pay suppliers:** Send ADA, Naira, or USD to one or multiple approved vendors in one click (e.g. *\"Pay ₦10,000 to Studio Kola\"* or *\"Split 20 ADA between Studio Kola and CloudGrid\"*).",
+        "• **Spot fake invoices:** Paste any supplier bill and I'll check for swapped wallet addresses, scam attempts, or daily limit breaches.",
+        "• **Live treasury check:** Ask about your balance, remaining daily limit, approved suppliers, open bills, or team payroll.",
+        "• **Settle open bills:** Say *\"settle all open invoices\"* to pay suppliers cleanly in one transaction.",
       ].join("\n"),
       suggestions: [
         "What's my vault balance & daily cap?",
@@ -337,19 +409,19 @@ function buildBuiltInTreasuryAnswer(
 
   // Balance / treasury overview / runway / fx conversion
   if (
-    /\b(balance|how much|vault|funds|money|treasury|runway|worth|value|ngn|naira|usd|dollar|rate|fx)\b/i.test(
+    /\b(balances?|how much|vaults?|funds?|money|treasur(?:y|ies)|runway|worth|value|ngn|naira|usd|dollars?|rates?|fx)\b/i.test(
       lower,
     ) &&
-    !/\b(invoice|bill|payroll|salary|stream|vesting)\b/i.test(lower)
+    !/\b(invoices?|bills?|payroll|salar(?:y|ies)|streams?|vesting)\b/i.test(lower)
   ) {
     const afterInvoices = Math.max(0, vaultAdaNum - totalInvAda);
     return {
       reply: [
-        `**${vault.name}** currently holds **${vaultAdaNum.toFixed(2)} ADA** (≈ **₦${vaultNgn}** · **$${vaultUsd}** at 1 ADA = $${snap.fx.usd.toFixed(2)} / ₦${Math.round(snap.fx.ngn).toLocaleString()}).`,
+        `**${vault.name}** holds **${vaultAdaNum.toFixed(2)} ADA** (≈ **₦${vaultNgn}** · **$${vaultUsd}**).`,
         "",
-        `• **24h spend limit:** ${spentAda.toFixed(2)} of ${capAda.toFixed(0)} ADA used (**${remainAda.toFixed(2)} ADA remaining**)`,
-        `• **Open payables:** ${snap.invoices.length} invoice${snap.invoices.length === 1 ? "" : "s"} totaling **${totalInvAda.toFixed(2)} ADA** (vault keeps **${afterInvoices.toFixed(2)} ADA** after settlement)`,
-        `• **Protocol fee:** ${(params.feeBps / 100).toFixed(2)}% (min ${adaFmt(params.minFeeLovelace)} ADA), enforced on-chain`,
+        `• **Daily cap:** ${spentAda.toFixed(2)} / ${capAda.toFixed(0)} ADA used (**${remainAda.toFixed(2)} ADA left**)`,
+        `• **Open bills:** ${snap.invoices.length} invoice${snap.invoices.length === 1 ? "" : "s"} totaling **${totalInvAda.toFixed(2)} ADA** (**${afterInvoices.toFixed(2)} ADA** left after paying)`,
+        `• **Fee rule:** ${(params.feeBps / 100).toFixed(2)}% (min ${adaFmt(params.minFeeLovelace)} ADA)`,
       ].join("\n"),
       suggestions: [
         "Who is on my allowlist?",
@@ -360,16 +432,14 @@ function buildBuiltInTreasuryAnswer(
   }
 
   // Daily cap / spending limit
-  if (/\b(cap|limit|budget|quota|daily|24h|spend)\b/i.test(lower)) {
+  if (/\b(caps?|limits?|budgets?|quotas?|daily|24h|spend(?:ing)?)\b/i.test(lower)) {
     const pct = capAda > 0 ? ((spentAda / capAda) * 100).toFixed(1) : "0";
     return {
       reply: [
-        `Your rolling 24-hour spend cap is **${capAda.toFixed(0)} ADA** — enforced directly on-chain by Plutus V3 (\`lovelace_spending_period_limit\`).`,
+        `Your 24-hour spending limit is **${capAda.toFixed(0)} ADA**, enforced on Cardano.`,
         "",
-        `• **Used in current window:** ${spentAda.toFixed(2)} ADA (${pct}%)`,
-        `• **Remaining right now:** **${remainAda.toFixed(2)} ADA**`,
-        "",
-        "Even with a valid signing key, any single or cumulative payout that crosses this cap is automatically rejected by Cardano ledger validation.",
+        `• **Used:** ${spentAda.toFixed(2)} ADA (${pct}%)`,
+        `• **Remaining:** **${remainAda.toFixed(2)} ADA**`,
       ].join("\n"),
       suggestions: [
         "Pay 600 ADA to Studio Kola Supply",
@@ -380,17 +450,15 @@ function buildBuiltInTreasuryAnswer(
   }
 
   // Allowlist / suppliers / contacts / recipients
-  if (/\b(allowlist|whitelist|supplier|vendor|recipient|contact|who can i pay)\b/i.test(lower)) {
+  if (/\b(allowlists?|whitelists?|suppliers?|vendors?|recipients?|contacts?|who can i pay)\b/i.test(lower)) {
     const lines = snap.contacts.map(
-      (c) => `• **${c.name}** — ${c.category} (\`${c.address.slice(0, 14)}…${c.address.slice(-8)}\`)`,
+      (c) => `• **${c.name}** (${c.category}): \`${c.address.slice(0, 14)}…${c.address.slice(-8)}\``,
     );
     return {
       reply: [
-        `There are **${snap.contacts.length} verified recipients** on your vault's on-chain allowlist (plus the protocol fee collector):`,
+        `You have **${snap.contacts.length} approved recipients** on-chain:`,
         "",
         ...lines,
-        "",
-        "Any transaction attempting to pay an unlisted wallet address is blocked both by the 5-Layer Scam Guard and by Plutus V3 (`full_recipient_allow_list`).",
       ].join("\n"),
       suggestions: [
         "Pay 10 ADA to Studio Kola and 8 ADA to CloudGrid",
@@ -401,11 +469,11 @@ function buildBuiltInTreasuryAnswer(
   }
 
   // Invoices
-  if (/\b(invoice|bill|payable|owe|escrow|nft)\b/i.test(lower)) {
+  if (/\b(invoices?|bills?|payables?|owe|escrow|nfts?)\b/i.test(lower)) {
     if (snap.invoices.length === 0) {
       return {
         reply:
-          "All open supplier invoices have been settled and their one-shot Invoice NFTs burned on-chain. You can mint a new invoice anytime from the **Invoices** tab.",
+          "All open supplier invoices are settled. You can create a new one from the **Invoices** tab.",
         suggestions: ["Check my vault balance", "Check payroll streams"],
       };
     }
@@ -413,45 +481,43 @@ function buildBuiltInTreasuryAnswer(
       const sup = snap.contacts.find(
         (c) => c.address.toLowerCase() === inv.supplier.toLowerCase(),
       );
-      return `• **${sup?.name ?? "Supplier"}** — **${adaFmt(inv.amountLovelace)} ADA** (${inv.currencyCode} ref · due ${new Date(inv.duePosix).toLocaleDateString()} · NFT \`#${inv.nftName.slice(0, 8)}\`)`;
+      return `• **${sup?.name ?? "Supplier"}:** **${adaFmt(inv.amountLovelace)} ADA** (${inv.currencyCode} ref · due ${new Date(inv.duePosix).toLocaleDateString()})`;
     });
     return {
       reply: [
-        `You have **${snap.invoices.length} open supplier invoice${snap.invoices.length === 1 ? "" : "s"}** totaling **${totalInvAda.toFixed(2)} ADA**:`,
+        `You have **${snap.invoices.length} open invoice${snap.invoices.length === 1 ? "" : "s"}** totaling **${totalInvAda.toFixed(2)} ADA**:`,
         "",
         ...rows,
-        "",
-        "Each invoice is backed by a one-shot NFT locked in escrow that is **atomically burned on settlement**, making double-payment or replay attacks impossible.",
       ].join("\n"),
       suggestions: [
         "Settle all open invoices",
-        "Check my vault balance",
+        "What's my vault balance?",
         "Check payroll streams",
       ],
     };
   }
 
   // Payroll / vesting / salary / Amina
-  if (/\b(payroll|salary|stream|vesting|vested|amina|claim|employee)\b/i.test(lower)) {
+  if (/\b(payroll|salar(?:y|ies)|streams?|vesting|vested|amina|claims?|employees?)\b/i.test(lower)) {
     if (snap.payrollStreams.length === 0) {
       return {
         reply:
-          "There are no active payroll streams right now. You can start a linear vesting stream from the **Payroll** tab.",
+          "There are no active payroll streams right now. You can start one from the **Payroll** tab.",
         suggestions: ["Check my vault balance", "Show open invoices"],
       };
     }
     const employee = snap.contacts.find((c) => c.category === "Payroll Stream");
     const rows = snap.payrollStreams.map(
       (s) =>
-        `• **${employee?.name ?? "Team Member"}** — **${adaFmt(s.totalLovelace)} ADA** scheduled · **${adaFmt(s.claimableLovelace)} ADA claimable now** (${s.progressPct.toFixed(1)}% vested, ${new Date(s.startTime).toLocaleDateString()} – ${new Date(s.endTime).toLocaleDateString()})`,
+        `• **${employee?.name ?? "Team Member"}:** **${adaFmt(s.totalLovelace)} ADA** total · **${adaFmt(s.claimableLovelace)} ADA claimable now** (${s.progressPct.toFixed(1)}% vested)`,
     );
     return {
       reply: [
-        `You have **${snap.payrollStreams.length} active payroll stream${snap.payrollStreams.length === 1 ? "" : "s"}** (**${totalPayrollAda.toFixed(2)} ADA** scheduled, **${totalClaimableAda.toFixed(2)} ADA** claimable right now):`,
+        `You have **${snap.payrollStreams.length} active payroll stream${snap.payrollStreams.length === 1 ? "" : "s"}** (**${totalPayrollAda.toFixed(2)} ADA** scheduled, **${totalClaimableAda.toFixed(2)} ADA** ready to claim):`,
         "",
         ...rows,
         "",
-        "Vested salary accrues linearly every block while unvested funds stay locked on-chain.",
+        "Earned salary unlocks continuously every block while unvested funds stay protected.",
       ].join("\n"),
       suggestions: ["Check my vault balance", "Show open invoices"],
     };
@@ -465,14 +531,14 @@ function buildBuiltInTreasuryAnswer(
   ) {
     return {
       reply: [
-        "LintelFi enforces treasury safety **directly on the Cardano ledger** using Plutus V3 — never just in the UI:",
+        "LintelFi enforces treasury safety **directly on the Cardano ledger**, never just in the app:",
         "",
-        "• **Allowlist (`full_recipient_allow_list`):** Blocks any outbound spend to an unlisted wallet address.",
-        `• **24h Spend Cap (\`lovelace_spending_period_limit\`):** Hard-caps cumulative spending at **${capAda.toFixed(0)} ADA / 24h**.`,
-        `• **Protocol Policy (\`lintel_policy\`):** Custom Aiken validator enforcing the **${(params.feeBps / 100).toFixed(2)}%** fee and global emergency pause.`,
-        "• **Replay-Proof Invoices (`invoice_escrow`):** One-shot NFT is minted per invoice and **burned on settlement**, so an invoice can never be paid twice.",
+        "• **Approved payee list:** Blocks any transfer to an unlisted wallet address.",
+        `• **Daily spending limit:** Hard-caps outflows at **${capAda.toFixed(0)} ADA per 24h**.`,
+        `• **On-chain policy:** Enforces the **${(params.feeBps / 100).toFixed(2)}%** settlement rule and emergency pause.`,
+        "• **Single-use invoices:** Each invoice burns on payment so it can never be paid twice.",
         "",
-        "Switch to **Attack Proof** above to execute live adversarial transactions against your Preprod vault right now.",
+        "Switch to **Attack Proof** above to watch Cardano reject live attacks in real time.",
       ].join("\n"),
       suggestions: [
         "Pay 600 ADA to Studio Kola Supply",
@@ -487,7 +553,7 @@ function buildBuiltInTreasuryAnswer(
     reply: [
       `I'm connected to **${vault.name}** (**${vaultAdaNum.toFixed(2)} ADA** available · **${remainAda.toFixed(2)} ADA** daily cap left · **${snap.invoices.length} open invoices**).`,
       "",
-      "You can ask me about your balance, suppliers, invoices, payroll, or security — or tell me a payout to prepare, like:",
+      "Ask about your balance, suppliers, invoices, payroll, or security, or try a payout command:",
       "• *\"Pay 10 ADA to Studio Kola Supply and 8 ADA to CloudGrid Logistics\"*",
       "• *\"Pay ₦10,000 to Studio Kola\"* or *\"Split 20 ADA between Studio Kola and CloudGrid\"*",
       "• *\"Settle all open invoices\"*",
@@ -612,13 +678,49 @@ export async function handleTreasuryAiRequest(input: {
     };
   }
 
-  // 3. Conversational / analytical question — try optional real LLM first, then built-in live treasury intelligence
+  // 3. Conversational / analytical question — call live LLM (OpenServ / Gemini / OpenRouter / Groq / OpenAI) first
   const llmReply = await queryOptionalLlm(text, history, snap);
   if (llmReply) {
+    // If the live LLM resolved a creative payout phrasing (e.g. "send twenty ada to cloudgrid"
+    // or "pay Studio Kola half their invoice"), run it through the deterministic 5-Layer Guard!
+    const proposeMatch = llmReply.match(/\[PROPOSE_PAYOUT:\s*([^\]]+)\]/i);
+    if (proposeMatch?.[1]) {
+      const guarded = evaluateCopilotInstruction({
+        text: normalizePayoutPhrasing(proposeMatch[1], snap),
+        contacts: snap.contacts,
+        allowedRecipients: vault.allowedRecipients,
+        maxSpendLovelace: BigInt(vault.maxSpendLovelace),
+        accSpendLovelace: BigInt(vault.accSpend),
+        vaultBalanceLovelace: BigInt(vault.lovelace),
+        protocolParams: {
+          pauseProtocol: params.pauseProtocol,
+          feeBps: params.feeBps,
+          feeCollector: params.feeCollector,
+          minFeeLovelace: BigInt(params.minFeeLovelace),
+        },
+      });
+      if (guarded.status === "ready" || guarded.status === "blocked") {
+        return {
+          ...guarded,
+          aiSource: "llm",
+          payouts: guarded.payouts.map((p) => ({
+            ...p,
+            amountLovelace: p.amountLovelace.toString(),
+          })),
+          totalPayoutLovelace: guarded.totalPayoutLovelace.toString(),
+          protocolFeeLovelace: guarded.protocolFeeLovelace.toString(),
+          grossOutflowLovelace: guarded.grossOutflowLovelace.toString(),
+        };
+      }
+    }
+
+    const cleanReply = llmReply
+      .replace(/\[PROPOSE_PAYOUT:[^\]]*\]/gi, "")
+      .trim();
     return {
       status: "answer",
-      summary: llmReply,
-      replyMarkdown: llmReply,
+      summary: cleanReply,
+      replyMarkdown: cleanReply,
       aiSource: "llm",
       payouts: [],
       totalPayoutLovelace: "0",
