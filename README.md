@@ -139,6 +139,7 @@ Machine-readable deployment manifest: [`deployments/preprod.json`](deployments/p
 - **Atomic 2-Supplier Batch Payout (`10 + 8 tADA` + `1 tADA` Fee):** [`f586fd6b...8cefb0b`](https://preprod.cardanoscan.io/transaction/f586fd6bfc7b24c267752ae49b155719b513015b66b3cbbc58dbd214c8cefb0b)
 - **Mint Supplier Invoice NFT #1 (`15 tADA`, Studio Kola Supply):** [`99c4e3d8...1eb913e`](https://preprod.cardanoscan.io/transaction/99c4e3d84d761a14c2e1312576b41a1d6f89dd8557c1c1662b462a3d01eb913e)
 - **Mint Supplier Invoice NFT #2 (`12 tADA`, CloudGrid Logistics):** [`dad6ad94...5a49b5a`](https://preprod.cardanoscan.io/transaction/dad6ad94c2d5c4c4f4199bb1050606024abdc25f2863274e5520105375a49b5a)
+- **Atomic 2-Invoice Batch Settlement & NFT Burn (`27 tADA` + `2 tADA` Protocol Fee, signed via Lace on `lintelfi.up.railway.app`):** [`0361a223...191588d6`](https://preprod.cardanoscan.io/transaction/0361a2230324eadbe6237eef78fbd7a8f049dbfabf541def6eb4828c191588d6)
 - **Lock 30-Day Linear Payroll Stream (`30 tADA`, Amina Bello):** [`f6664a9a...f89985a`](https://preprod.cardanoscan.io/transaction/f6664a9a806b1aa53b549a6d7c58a99eb00ab901aa2c7c873732c29d6f89985a)
 
 ---
