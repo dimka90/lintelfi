@@ -2,7 +2,9 @@
 
 **Policy-Enforced Business & DAO Smart Treasury on Cardano (Plutus V3)**
 
-Built solo by **Filibus Yilrit Dimka** ([`dimka90`](https://github.com/dimka90)) for the **Cardano DevX Hackathon**.
+- **Live Preprod dApp:** [`https://lintelfi.up.railway.app`](https://lintelfi.up.railway.app)
+- **Pitch Deck (PDF):** [`pitch/LintelFi-Pitch.pdf`](pitch/LintelFi-Pitch.pdf)
+- **Builder:** Filibus Yilrit Dimka ([`dimka90`](https://github.com/dimka90)) — solo build for the **Cardano DevX Hackathon**.
 
 LintelFi enables companies, DAOs, and AI-assisted finance operators to custody treasury funds in a `contracts-library` `smart_wallet`, enforce rolling spend caps, cryptographic recipient allowlists, emergency pause switches, and protocol settlement fees directly on-chain via delegated `withdraw-0` validators, atomically batch-settle verifiable NFT-backed supplier invoices, and stream continuous payroll through linear vesting.
 
