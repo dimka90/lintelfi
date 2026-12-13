@@ -471,11 +471,54 @@ export function AppWorkspace({
       const isUserCancel =
         /user\s*(rejected|declined|cancel)/i.test(rawMsg) ||
         /declined\s+to\s+sign/i.test(rawMsg);
+      const contracts = snapshot.contracts?.vault;
       if (isUserCancel) {
         setToast({
           kind: "info",
           title: "Transaction cancelled",
           detail: `You cancelled signing in ${wallet.name}. No funds were moved.`,
+        });
+      } else if (
+        (contracts?.allowListHash && rawMsg.includes(contracts.allowListHash)) ||
+        /Reward\[0\]|full_recipient_allow_list/i.test(rawMsg)
+      ) {
+        setToast({
+          kind: "error",
+          title: "Blocked on-chain by Allowlist Policy (Plutus V3)",
+          detail:
+            "Your connected wallet is not an authorized owner or allowlisted recipient of this vault, so Cardano blocked the payout automatically. You can still deposit ADA, create/settle invoices, or start payroll streams.",
+        });
+      } else if (
+        (contracts?.periodLimitHash &&
+          rawMsg.includes(contracts.periodLimitHash)) ||
+        /lovelace_spending_period_limit/i.test(rawMsg)
+      ) {
+        setToast({
+          kind: "error",
+          title: "Blocked on-chain by 24h Spend Cap (Plutus V3)",
+          detail:
+            "This payout exceeds the vault's rolling 24-hour spending limit enforced directly on Cardano.",
+        });
+      } else if (
+        (contracts?.lintelPolicyHash &&
+          rawMsg.includes(contracts.lintelPolicyHash)) ||
+        /lintel_policy/i.test(rawMsg)
+      ) {
+        setToast({
+          kind: "error",
+          title: "Blocked on-chain by LintelFi Policy (Plutus V3)",
+          detail:
+            "On-chain protocol pause or mandatory 0.25% settlement fee check rejected this transaction.",
+        });
+      } else if (
+        contracts?.walletPolicyId &&
+        rawMsg.includes(contracts.walletPolicyId)
+      ) {
+        setToast({
+          kind: "error",
+          title: "Blocked on-chain by Vault Owner Policy (Plutus V3)",
+          detail:
+            "Only the vault's M-of-N owner wallet can authorize outbound treasury payouts. Deposits, invoices, and payroll streams work with any Preprod wallet.",
         });
       } else {
         setToast({
